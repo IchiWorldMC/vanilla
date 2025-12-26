@@ -1,0 +1,41 @@
+name: ChatPlugin
+version: 1.0
+main: com.chatplugin.ChatPlugin
+api-version: 1.19
+description: Advanced chat plugin with local, global, police, whisper chat and more
+author: YourName
+commands:
+  chatsettings:
+    description: Open chat settings menu
+    usage: /chatsettings
+  pm:
+    description: Send private message to a player
+    usage: /pm <player> <message>
+    aliases: [msg, w, tell]
+  r:
+    description: Reply to last private message
+    usage: /r <message>
+  ignore:
+    description: Ignore/unignore a player
+    usage: /ignore <player>
+  viewinv:
+    description: View another player's inventory
+    usage: /viewinv <player>
+    permission: chatplugin.viewinv
+  viewec:
+    description: View another player's ender chest
+    usage: /viewec <player>
+    permission: chatplugin.viewec
+permissions:
+  chatplugin.police:
+    description: Allows access to police chat
+    default: false
+  chatplugin.viewinv:
+    description: Allows viewing other players' inventories
+    default: op
+  chatplugin.viewec:
+    description: Allows viewing other players' ender chests
+    default: op
+  chatplugin.admin:
+    description: Allows access to admin commands
+    default: op
