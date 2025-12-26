@@ -1,0 +1,12 @@
+# Default chat settings
+default_settings:
+  showLocalChat: true
+  showGlobalChat: true
+  showWhisperChat: true
+  showPoliceChat: true
+  showJoinLeave: true
+  showPrivateMessages: true
+  receiveMentionPings: true
+  receiveEveryonePings: true
+  showChatBubbles: false
+  enableCapsProtection: true
