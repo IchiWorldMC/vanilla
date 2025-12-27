@@ -1,7 +1,6 @@
 package com.chatplugin;
 
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
@@ -20,7 +19,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
-import net.md_5.bungee.api.ChatColor;
+import org.bukkit.ChatColor; // Using Bukkit ChatColor instead of Bungee ChatColor
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.ComponentBuilder;
@@ -31,8 +30,7 @@ import net.md_5.bungee.api.chat.hover.content.Text;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
-import static com.chatplugin.PlaceholderHandler;
+import java.util.Date;
 
 public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor, TabCompleter {
     
@@ -55,6 +53,19 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
         getCommand("ignore").setExecutor(this);
         getCommand("viewinv").setExecutor(this);
         getCommand("viewec").setExecutor(this);
+        getCommand("nick").setExecutor(this);
+        getCommand("color").setExecutor(this);
+        getCommand("emote").setExecutor(this);
+        getCommand("whisper").setExecutor(this);
+        getCommand("shout").setExecutor(this);
+        getCommand("filter").setExecutor(this);
+        getCommand("gag").setExecutor(this);
+        getCommand("mute").setExecutor(this);
+        getCommand("warn").setExecutor(this);
+        getCommand("report").setExecutor(this);
+        getCommand("chatlog").setExecutor(this);
+        getCommand("findchat").setExecutor(this);
+        getCommand("glow").setExecutor(this);
         
         loadPlayerSettings();
     }
@@ -106,6 +117,10 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
         // Handle join message visibility
         if (settings.showJoinLeave) {
             String joinMessage = ChatColor.GREEN + "[+] " + player.getName();
+            if (player.hasMetadata("afk")) {
+                joinMessage += " (возвращается из AFK)";
+                player.removeMetadata("afk", this);
+            }
             broadcastMessage(joinMessage, settings);
         }
     }
@@ -118,6 +133,9 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
         ChatSettings settings = playerSettings.get(player.getUniqueId());
         if (settings != null && settings.showJoinLeave) {
             String quitMessage = ChatColor.RED + "[-] " + player.getName();
+            if (player.hasMetadata("afk")) {
+                quitMessage += " (ушел в AFK)";
+            }
             broadcastMessage(quitMessage, settings);
         }
         
@@ -136,6 +154,20 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
             playerSettings.put(player.getUniqueId(), settings);
         }
         
+        // Check if player is muted
+        if (player.hasMetadata("muted")) {
+            player.sendMessage(ChatColor.RED + "Вы не можете писать в чат, пока вы в муте!");
+            event.setCancelled(true);
+            return;
+        }
+        
+        // Check if player is gagged (can't speak, but can still receive messages)
+        if (player.hasMetadata("gagged")) {
+            player.sendMessage(ChatColor.RED + "Вы заглушены и не можете писать в чат!");
+            event.setCancelled(true);
+            return;
+        }
+        
         // Check for caps protection
         if (settings.enableCapsProtection && isExcessiveCaps(message)) {
             player.sendMessage(ChatColor.RED + "Слишком много заглавных букв в сообщении!");
@@ -143,18 +175,33 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
             return;
         }
         
+        // Apply auto-filter
+        String filteredMessage = filterMessage(message);
+        
+        // Apply emoji replacement
+        String processedMessage = replaceEmojis(filteredMessage);
+        
         // Cancel default chat event
         event.setCancelled(true);
         
+        // Log the message
+        logMessage(player.getName(), processedMessage);
+        
         // Process message based on prefix
         if (message.startsWith("!")) {
-            handleGlobalChat(player, message.substring(1), settings);
+            handleGlobalChat(player, processedMessage.substring(1), settings);
         } else if (message.startsWith("#")) {
-            handlePoliceChat(player, message.substring(1), settings);
+            handlePoliceChat(player, processedMessage.substring(1), settings);
         } else if (message.startsWith("..")) {
-            handleWhisperChat(player, message.substring(2), settings);
+            handleWhisperChat(player, processedMessage.substring(2), settings);
+        } else if (message.startsWith("/me ")) {
+            handleActionMessage(player, processedMessage.substring(4), settings);
+        } else if (message.startsWith("/r ")) {
+            handleReplyMessage(player, processedMessage.substring(3), settings);
+        } else if (message.startsWith("/afk")) {
+            handleAFKCommand(player, settings);
         } else {
-            handleLocalChat(player, message, settings);
+            handleGlobalChat(player, processedMessage, settings); // All chat now goes to global
         }
     }
     
@@ -170,7 +217,7 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
         for (Player target : player.getWorld().getPlayers()) {
             if (target.getLocation().distance(playerLoc) <= 100) {
                 if (isPlayerIgnored(target, player)) continue;
-                target.spigot().sendMessage(formattedMessage);
+                target.spigot().sendMessage(net.md_5.bungee.api.chat.TextComponent.fromLegacyText(formattedMessage));
                 
                 // Handle chat bubbles
                 if (settings.showChatBubbles) {
@@ -187,7 +234,7 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
         }
         
         String formattedMessage = formatMessage(player, message, "Глобальный");
-        broadcastMessage(formattedMessage, settings);
+        broadcastMessageFromPlayer(formattedMessage, player);
     }
     
     private void handlePoliceChat(Player player, String message, ChatSettings settings) {
@@ -206,7 +253,7 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
         for (Player target : Bukkit.getOnlinePlayers()) {
             if (target.hasPermission("chatplugin.police")) {
                 if (isPlayerIgnored(target, player)) continue;
-                target.spigot().sendMessage(formattedMessage);
+                target.spigot().sendMessage(net.md_5.bungee.api.chat.TextComponent.fromLegacyText(formattedMessage));
             }
         }
     }
@@ -223,7 +270,7 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
         for (Player target : player.getWorld().getPlayers()) {
             if (target.getLocation().distance(playerLoc) <= 5) {
                 if (isPlayerIgnored(target, player)) continue;
-                target.spigot().sendMessage(formattedMessage);
+                target.spigot().sendMessage(net.md_5.bungee.api.chat.TextComponent.fromLegacyText(formattedMessage));
             }
         }
     }
@@ -236,18 +283,22 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
         component.setColor(net.md_5.bungee.api.ChatColor.GRAY);
         
         // Add player name with hover and click events
-        TextComponent playerName = new TextComponent(player.getName() + ": ");
+        String displayName = player.hasMetadata("originalName") ? 
+            player.getMetadata("originalName").get(0).asString() : player.getName();
+        TextComponent playerName = new TextComponent(displayName + ": ");
         playerName.setColor(net.md_5.bungee.api.ChatColor.AQUA);
         playerName.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, 
-            new ComponentBuilder("Игрок: " + player.getName()).create()));
+            new ComponentBuilder("Игрок: " + displayName).create()));
         playerName.setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, 
-            "/msg " + player.getName() + " "));
+            "/msg " + displayName + " "));
         
         component.addExtra(playerName);
         
-        // Process message for placeholders and mentions
+        // Process message for placeholders, mentions, and emojis
         String processedMessage = processMessagePlaceholders(player, message);
-        TextComponent messageComponent = new TextComponent(processMessageMentions(player, processedMessage));
+        processedMessage = processMessageMentions(player, processedMessage);
+        processedMessage = replaceEmojis(processedMessage); // Apply emoji replacement
+        TextComponent messageComponent = new TextComponent(processedMessage);
         messageComponent.setColor(net.md_5.bungee.api.ChatColor.WHITE);
         
         component.addExtra(messageComponent);
@@ -361,7 +412,29 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
         for (Player player : Bukkit.getOnlinePlayers()) {
             ChatSettings settings = playerSettings.get(player.getUniqueId());
             if (settings != null && settings.showGlobalChat) {
-                player.spigot().sendMessage(message);
+                // Check if player is ignoring the sender (this would require tracking the sender)
+                // For now, we'll broadcast to all players who have global chat enabled
+                player.spigot().sendMessage(net.md_5.bungee.api.chat.TextComponent.fromLegacyText(message));
+            }
+        }
+    }
+    
+    // Broadcast message from a specific player (to properly handle ignoring)
+    private void broadcastMessageFromPlayer(String message, Player sender) {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            // Skip the sender
+            if (player.getUniqueId().equals(sender.getUniqueId())) {
+                continue;
+            }
+            
+            ChatSettings settings = playerSettings.get(player.getUniqueId());
+            if (settings != null && settings.showGlobalChat) {
+                // Check if this player is ignoring the sender
+                if (isPlayerIgnored(player, sender)) {
+                    continue; // Skip this player
+                }
+                
+                player.spigot().sendMessage(net.md_5.bungee.api.chat.TextComponent.fromLegacyText(message));
             }
         }
     }
@@ -374,8 +447,9 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
         }
         
         Player player = (Player) sender;
+        String commandName = command.getName().toLowerCase();
         
-        switch (command.getName().toLowerCase()) {
+        switch (commandName) {
             case "chatsettings":
                 openChatSettingsGUI(player);
                 break;
@@ -406,6 +480,11 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
                 sendPrivateMessage(player, target, message);
                 break;
             case "r":
+                if (args.length < 1) {
+                    player.sendMessage(ChatColor.RED + "Использование: /r <сообщение>");
+                    return true;
+                }
+                
                 UUID lastMessaged = lastMessagedPlayers.get(player.getUniqueId());
                 if (lastMessaged == null) {
                     player.sendMessage(ChatColor.RED + "Нету последнего сообщения для ответа!");
@@ -415,11 +494,6 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
                 Player replyTarget = Bukkit.getPlayer(lastMessaged);
                 if (replyTarget == null || !replyTarget.isOnline()) {
                     player.sendMessage(ChatColor.RED + "Игрок не в сети!");
-                    return true;
-                }
-                
-                if (args.length < 1) {
-                    player.sendMessage(ChatColor.RED + "Использование: /r <сообщение>");
                     return true;
                 }
                 
@@ -479,6 +553,284 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
                 
                 PlaceholderHandler.openEnderChestView(player, ecTarget);
                 break;
+            case "nick":
+                if (args.length < 1) {
+                    player.sendMessage(ChatColor.RED + "Использование: /nick <ник>");
+                    return true;
+                }
+                
+                String newNick = String.join("_", args); // Join with underscores to allow spaces
+                changeNickname(player, newNick);
+                player.sendMessage(ChatColor.GREEN + "Ваш ник изменен на " + newNick);
+                break;
+            case "color":
+                if (args.length < 2) {
+                    player.sendMessage(ChatColor.RED + "Использование: /color <цвет> <сообщение>");
+                    return true;
+                }
+                
+                String colorCode = args[0];
+                String colorMessage = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
+                String coloredMessage = applyColorCode(colorMessage, colorCode);
+                
+                // Log and broadcast the message
+                logMessage(player.getName(), coloredMessage);
+                String formattedMessage = ChatColor.AQUA + "[" + player.getName() + "] " + coloredMessage;
+                broadcastMessage(formattedMessage, getPlayerSettings(player));
+                break;
+            case "emote":
+                if (args.length < 1) {
+                    player.sendMessage(ChatColor.RED + "Использование: /emote <действие>");
+                    return true;
+                }
+                
+                String emoteAction = String.join(" ", args);
+                handleEmote(player, emoteAction, getPlayerSettings(player));
+                break;
+            case "whisper":
+                if (args.length < 1) {
+                    player.sendMessage(ChatColor.RED + "Использование: /whisper <сообщение>");
+                    return true;
+                }
+                
+                String whisperMessage = String.join(" ", args);
+                handleWhisper(player, whisperMessage, getPlayerSettings(player));
+                break;
+            case "shout":
+                if (args.length < 1) {
+                    player.sendMessage(ChatColor.RED + "Использование: /shout <сообщение>");
+                    return true;
+                }
+                
+                String shoutMessage = String.join(" ", args);
+                handleShout(player, shoutMessage, getPlayerSettings(player));
+                break;
+            case "filter":
+                if (!player.hasPermission("chatplugin.filter")) {
+                    player.sendMessage(ChatColor.RED + "У вас нет прав для использования этой команды!");
+                    return true;
+                }
+                
+                if (args.length < 1) {
+                    player.sendMessage(ChatColor.RED + "Использование: /filter <add/remove/list> <слово>");
+                    return true;
+                }
+                
+                String action = args[0].toLowerCase();
+                switch (action) {
+                    case "add":
+                        if (args.length < 2) {
+                            player.sendMessage(ChatColor.RED + "Использование: /filter add <слово>");
+                            return true;
+                        }
+                        bannedWords.add(args[1].toLowerCase());
+                        player.sendMessage(ChatColor.GREEN + "Слово '" + args[1] + "' добавлено в фильтр");
+                        break;
+                    case "remove":
+                        if (args.length < 2) {
+                            player.sendMessage(ChatColor.RED + "Использование: /filter remove <слово>");
+                            return true;
+                        }
+                        bannedWords.remove(args[1].toLowerCase());
+                        player.sendMessage(ChatColor.GREEN + "Слово '" + args[1] + "' удалено из фильтра");
+                        break;
+                    case "list":
+                        player.sendMessage(ChatColor.AQUA + "Фильтр слов: " + String.join(", ", bannedWords));
+                        break;
+                    default:
+                        player.sendMessage(ChatColor.RED + "Доступные действия: add, remove, list");
+                        break;
+                }
+                break;
+            case "gag":
+                if (!player.hasPermission("chatplugin.gag")) {
+                    player.sendMessage(ChatColor.RED + "У вас нет прав для использования этой команды!");
+                    return true;
+                }
+                
+                if (args.length < 1) {
+                    player.sendMessage(ChatColor.RED + "Использование: /gag <игрок>");
+                    return true;
+                }
+                
+                String gagTargetName = args[0];
+                Player gagTarget = Bukkit.getPlayerExact(gagTargetName);
+                if (gagTarget == null || !gagTarget.isOnline()) {
+                    player.sendMessage(ChatColor.RED + "Игрок не найден или не в сети!");
+                    return true;
+                }
+                
+                // Toggle gag status
+                boolean isGagged = gagTarget.hasMetadata("gagged");
+                if (isGagged) {
+                    gagTarget.removeMetadata("gagged", this);
+                    player.sendMessage(ChatColor.GREEN + "Игрок " + gagTargetName + " больше не заглушен");
+                    gagTarget.sendMessage(ChatColor.GREEN + "Вы были разглушены администратором");
+                } else {
+                    gagTarget.setMetadata("gagged", new org.bukkit.metadata.FixedMetadataValue(this, true));
+                    player.sendMessage(ChatColor.GREEN + "Игрок " + gagTargetName + " заглушен");
+                    gagTarget.sendMessage(ChatColor.RED + "Вы были заглушены администратором");
+                }
+                break;
+            case "mute":
+                if (!player.hasPermission("chatplugin.mute")) {
+                    player.sendMessage(ChatColor.RED + "У вас нет прав для использования этой команды!");
+                    return true;
+                }
+                
+                if (args.length < 1) {
+                    player.sendMessage(ChatColor.RED + "Использование: /mute <игрок>");
+                    return true;
+                }
+                
+                String muteTargetName = args[0];
+                Player muteTarget = Bukkit.getPlayerExact(muteTargetName);
+                if (muteTarget == null || !muteTarget.isOnline()) {
+                    player.sendMessage(ChatColor.RED + "Игрок не найден или не в сети!");
+                    return true;
+                }
+                
+                // Toggle mute status
+                boolean isMuted = muteTarget.hasMetadata("muted");
+                if (isMuted) {
+                    muteTarget.removeMetadata("muted", this);
+                    player.sendMessage(ChatColor.GREEN + "Игрок " + muteTargetName + " больше не в муте");
+                    muteTarget.sendMessage(ChatColor.GREEN + "Вы были размучены администратором");
+                } else {
+                    muteTarget.setMetadata("muted", new org.bukkit.metadata.FixedMetadataValue(this, true));
+                    player.sendMessage(ChatColor.GREEN + "Игрок " + muteTargetName + " в муте");
+                    muteTarget.sendMessage(ChatColor.RED + "Вы были замучены администратором");
+                }
+                break;
+            case "warn":
+                if (!player.hasPermission("chatplugin.warn")) {
+                    player.sendMessage(ChatColor.RED + "У вас нет прав для использования этой команды!");
+                    return true;
+                }
+                
+                if (args.length < 2) {
+                    player.sendMessage(ChatColor.RED + "Использование: /warn <игрок> <причина>");
+                    return true;
+                }
+                
+                String warnTargetName = args[0];
+                String warnReason = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
+                
+                Player warnTarget = Bukkit.getPlayerExact(warnTargetName);
+                if (warnTarget == null || !warnTarget.isOnline()) {
+                    player.sendMessage(ChatColor.RED + "Игрок не найден или не в сети!");
+                    return true;
+                }
+                
+                player.sendMessage(ChatColor.YELLOW + "Игрок " + warnTargetName + " получил предупреждение за: " + warnReason);
+                warnTarget.sendMessage(ChatColor.RED + "Вы получили предупреждение за: " + warnReason);
+                
+                // Log the warning
+                String logEntry = "[" + new Date() + "] " + player.getName() + " warned " + warnTarget.getName() + " for: " + warnReason;
+                // In a real implementation, you would save this to a file or database
+                break;
+            case "report":
+                if (args.length < 2) {
+                    player.sendMessage(ChatColor.RED + "Использование: /report <игрок> <причина>");
+                    return true;
+                }
+                
+                String reportedName = args[0];
+                String reportReason = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
+                
+                Player reportedPlayer = Bukkit.getPlayerExact(reportedName);
+                if (reportedPlayer == null || !reportedPlayer.isOnline()) {
+                    player.sendMessage(ChatColor.RED + "Игрок не найден или не в сети!");
+                    return true;
+                }
+                
+                // Find the last message from the reported player to include in the report
+                List<String> playerLog = getPlayerChatLog(reportedPlayer.getName(), 1);
+                String lastMessage = playerLog.isEmpty() ? "No recent messages" : playerLog.get(0);
+                
+                addReport(player, reportedPlayer, lastMessage, reportReason);
+                player.sendMessage(ChatColor.GREEN + "Жалоба на игрока " + reportedName + " отправлена модераторам");
+                break;
+            case "chatlog":
+                if (!player.hasPermission("chatplugin.chatlog")) {
+                    player.sendMessage(ChatColor.RED + "У вас нет прав для использования этой команды!");
+                    return true;
+                }
+                
+                int count = 10; // Default count
+                String playerName = null;
+                
+                if (args.length >= 1) {
+                    try {
+                        count = Integer.parseInt(args[args.length - 1]);
+                    } catch (NumberFormatException e) {
+                        // If last argument is not a number, treat it as player name
+                        playerName = args[0];
+                    }
+                    
+                    if (args.length == 2) {
+                        playerName = args[0];
+                        try {
+                            count = Integer.parseInt(args[1]);
+                        } catch (NumberFormatException e) {
+                            // Use default count
+                        }
+                    }
+                }
+                
+                List<String> logEntries;
+                if (playerName != null) {
+                    logEntries = getPlayerChatLog(playerName, count);
+                    player.sendMessage(ChatColor.AQUA + "Последние " + count + " сообщений игрока " + playerName + ":");
+                } else {
+                    logEntries = chatLog.subList(
+                        Math.max(chatLog.size() - count, 0), 
+                        chatLog.size()
+                    );
+                    player.sendMessage(ChatColor.AQUA + "Последние " + count + " сообщений в чате:");
+                }
+                
+                for (String logEntry : logEntries) {
+                    player.sendMessage(ChatColor.GRAY + logEntry);
+                }
+                break;
+            case "findchat":
+                if (!player.hasPermission("chatplugin.findchat")) {
+                    player.sendMessage(ChatColor.RED + "У вас нет прав для использования этой команды!");
+                    return true;
+                }
+                
+                if (args.length < 1) {
+                    player.sendMessage(ChatColor.RED + "Использование: /findchat <ключевое слово>");
+                    return true;
+                }
+                
+                String keyword = String.join(" ", args);
+                List<String> searchResults = searchChatLog(keyword);
+                
+                player.sendMessage(ChatColor.AQUA + "Найдено " + searchResults.size() + " результатов для '" + keyword + "':");
+                for (String result : searchResults) {
+                    player.sendMessage(ChatColor.GRAY + result);
+                }
+                break;
+            case "glow":
+                if (args.length < 1) {
+                    player.sendMessage(ChatColor.RED + "Использование: /glow <сообщение>");
+                    return true;
+                }
+                
+                String glowMessage = String.join(" ", args);
+                // Create glowing text using formatting
+                String glowingText = ChatColor.WHITE + "" + ChatColor.BOLD + "" + ChatColor.MAGIC + glowMessage + ChatColor.RESET;
+                
+                // Log and broadcast the message
+                logMessage(player.getName(), glowingText);
+                String formattedGlowMessage = ChatColor.AQUA + "[" + player.getName() + "] " + glowingText;
+                broadcastMessage(formattedGlowMessage, getPlayerSettings(player));
+                break;
+            default:
+                player.sendMessage(ChatColor.RED + "Неизвестная команда: " + commandName);
+                return false;
         }
         
         return true;
@@ -505,8 +857,8 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
             ChatColor.AQUA + target.getName() + ": " + 
             ChatColor.WHITE + message;
         
-        sender.spigot().sendMessage(formattedMessage);
-        target.spigot().sendMessage(formattedMessage);
+        sender.spigot().sendMessage(net.md_5.bungee.api.chat.TextComponent.fromLegacyText(formattedMessage));
+        target.spigot().sendMessage(net.md_5.bungee.api.chat.TextComponent.fromLegacyText(formattedMessage));
         
         // Update last messaged players
         lastMessagedPlayers.put(sender.getUniqueId(), target.getUniqueId());
@@ -536,18 +888,74 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         List<String> completions = new ArrayList<>();
         
-        if (command.getName().equalsIgnoreCase("msg") || command.getName().equalsIgnoreCase("pm")) {
-            if (args.length == 1) {
-                for (Player player : Bukkit.getOnlinePlayers()) {
-                    completions.add(player.getName());
+        String cmdName = command.getName().toLowerCase();
+        
+        switch (cmdName) {
+            case "msg":
+            case "pm":
+            case "ignore":
+            case "viewinv":
+            case "viewec":
+            case "gag":
+            case "mute":
+            case "warn":
+            case "report":
+                if (args.length == 1) {
+                    for (Player player : Bukkit.getOnlinePlayers()) {
+                        completions.add(player.getName());
+                    }
                 }
-            }
-        } else if (command.getName().equalsIgnoreCase("ignore")) {
-            if (args.length == 1) {
-                for (Player player : Bukkit.getOnlinePlayers()) {
-                    completions.add(player.getName());
+                break;
+            case "filter":
+                if (args.length == 1) {
+                    completions.add("add");
+                    completions.add("remove");
+                    completions.add("list");
+                } else if (args.length == 2 && "remove".equalsIgnoreCase(args[0])) {
+                    completions.addAll(bannedWords);
                 }
-            }
+                break;
+            case "color":
+                if (args.length == 1) {
+                    completions.add("BLACK");
+                    completions.add("DARK_BLUE");
+                    completions.add("DARK_GREEN");
+                    completions.add("DARK_AQUA");
+                    completions.add("DARK_RED");
+                    completions.add("DARK_PURPLE");
+                    completions.add("GOLD");
+                    completions.add("GRAY");
+                    completions.add("DARK_GRAY");
+                    completions.add("BLUE");
+                    completions.add("GREEN");
+                    completions.add("AQUA");
+                    completions.add("RED");
+                    completions.add("LIGHT_PURPLE");
+                    completions.add("YELLOW");
+                    completions.add("WHITE");
+                }
+                break;
+            case "chatlog":
+                if (args.length == 1) {
+                    for (Player player : Bukkit.getOnlinePlayers()) {
+                        completions.add(player.getName());
+                    }
+                    // Add number suggestions for count
+                    for (int i = 1; i <= 50; i++) {
+                        completions.add(String.valueOf(i));
+                    }
+                } else if (args.length == 2) {
+                    for (int i = 1; i <= 50; i++) {
+                        completions.add(String.valueOf(i));
+                    }
+                }
+                break;
+        }
+        
+        // Filter completions based on what the user has typed
+        if (args.length > 0 && !args[args.length - 1].isEmpty()) {
+            String lastArg = args[args.length - 1].toLowerCase();
+            completions.removeIf(completion -> !completion.toLowerCase().startsWith(lastArg));
         }
         
         return completions;
@@ -559,5 +967,220 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
     
     public void setPlayerSettings(Player player, ChatSettings settings) {
         playerSettings.put(player.getUniqueId(), settings);
+    }
+    
+    // Emoji replacement system
+    private String replaceEmojis(String message) {
+        String result = message;
+        
+        // Common emoji replacements
+        result = result.replaceAll(":\)", "☺");
+        result = result.replaceAll(":\\(", "☹");
+        result = result.replaceAll(":D", "☻");
+        result = result.replaceAll(":p", "😛");
+        result = result.replaceAll(":P", "😛");
+        result = result.replaceAll(":o", "😮");
+        result = result.replaceAll(":O", "😮");
+        result = result.replaceAll(":\\*", "😘");
+        result = result.replaceAll("B\\)", "😎");
+        result = result.replaceAll(":\\|", "😐");
+        result = result.replaceAll("<3", "❤");
+        result = result.replaceAll(":\\/", "😕");
+        result = result.replaceAll(":s", "😅");
+        result = result.replaceAll(":S", "😅");
+        result = result.replaceAll("o_O", "😳");
+        result = result.replaceAll(":@", "😠");
+        result = result.replaceAll(">:\\(", "😡");
+        result = result.replaceAll(":3", "😺");
+        result = result.replaceAll("\\^_\\^", "😊");
+        result = result.replaceAll("\\-_\\-", "😑");
+        result = result.replaceAll("\\.-\\.", "😐");
+        result = result.replaceAll(":\\+1:", "👍");
+        result = result.replaceAll(":'\\(", "😢");
+        result = result.replaceAll(":heel:", "🖕");
+        result = result.replaceAll(":shrug:", "¯\\\\_(ツ)_/¯");
+        result = result.replaceAll(":tableflip:", "(╯°□°）╯");
+        result = result.replaceAll(":lenny:", "( ͡° ͜ʖ ͡°)");
+        
+        return result;
+    }
+    
+    // New chat mechanics
+    private void handleActionMessage(Player player, String action, ChatSettings settings) {
+        if (!settings.showGlobalChat) {
+            player.sendMessage(ChatColor.RED + "Вы отключили глобальный чат!");
+            return;
+        }
+        
+        String formattedMessage = ChatColor.GOLD + "* " + player.getName() + " " + action;
+        broadcastMessage(formattedMessage, settings);
+    }
+    
+    private void handleReplyMessage(Player player, String message, ChatSettings settings) {
+        UUID lastMessaged = lastMessagedPlayers.get(player.getUniqueId());
+        if (lastMessaged == null) {
+            player.sendMessage(ChatColor.RED + "Нету последнего сообщения для ответа!");
+            return;
+        }
+        
+        Player replyTarget = Bukkit.getPlayer(lastMessaged);
+        if (replyTarget == null || !replyTarget.isOnline()) {
+            player.sendMessage(ChatColor.RED + "Игрок не в сети!");
+            return;
+        }
+        
+        // Check if sender is ignored by target
+        ChatSettings targetSettings = playerSettings.get(replyTarget.getUniqueId());
+        if (targetSettings != null && targetSettings.ignoredPlayers.contains(player.getUniqueId())) {
+            player.sendMessage(ChatColor.RED + "Ваше сообщение не доставлено - вы заблокированы у этого игрока!");
+            return;
+        }
+        
+        sendPrivateMessage(player, replyTarget, message);
+    }
+    
+    private void handleAFKCommand(Player player, ChatSettings settings) {
+        // Toggle AFK status
+        boolean isAFK = !player.hasMetadata("afk");
+        
+        if (isAFK) {
+            player.setMetadata("afk", new org.bukkit.metadata.FixedMetadataValue(this, true));
+            String afkMessage = ChatColor.YELLOW + player.getName() + " теперь в AFK";
+            broadcastMessage(afkMessage, settings);
+        } else {
+            player.removeMetadata("afk", this);
+            String afkMessage = ChatColor.YELLOW + player.getName() + " больше не в AFK";
+            broadcastMessage(afkMessage, settings);
+        }
+    }
+    
+    // Command for nicknames
+    public void changeNickname(Player player, String newNick) {
+        // Store original name if not already stored
+        if (!player.hasMetadata("originalName")) {
+            player.setMetadata("originalName", new org.bukkit.metadata.FixedMetadataValue(this, player.getName()));
+        }
+        
+        // Set new display name
+        player.setDisplayName(newNick);
+        player.setPlayerListName(newNick);
+    }
+    
+    // Command for colored text
+    public String applyColorCode(String message, String colorCode) {
+        ChatColor color = ChatColor.getByChar(colorCode);
+        if (color != null) {
+            return color + message;
+        }
+        return message;
+    }
+    
+    // Emote system
+    public void handleEmote(Player player, String emote, ChatSettings settings) {
+        String formattedMessage = ChatColor.AQUA + "* " + player.getName() + " " + emote;
+        broadcastMessage(formattedMessage, settings);
+    }
+    
+    // Whisper system (very close players)
+    public void handleWhisper(Player player, String message, ChatSettings settings) {
+        Location playerLoc = player.getLocation();
+        String formattedMessage = ChatColor.GRAY + "[Шепот] " + ChatColor.WHITE + player.getName() + ": " + message;
+        
+        for (Player target : player.getWorld().getPlayers()) {
+            if (target.getLocation().distance(playerLoc) <= 3) { // 3 block radius
+                if (isPlayerIgnored(target, player)) continue;
+                target.spigot().sendMessage(net.md_5.bungee.api.chat.TextComponent.fromLegacyText(formattedMessage));
+            }
+        }
+    }
+    
+    // Shout system (broadcast to larger area)
+    public void handleShout(Player player, String message, ChatSettings settings) {
+        if (!settings.showGlobalChat) {
+            player.sendMessage(ChatColor.RED + "Вы отключили глобальный чат!");
+            return;
+        }
+        
+        Location playerLoc = player.getLocation();
+        String formattedMessage = ChatColor.RED + "[Крик] " + ChatColor.WHITE + player.getName() + ": " + message.toUpperCase();
+        
+        for (Player target : player.getWorld().getPlayers()) {
+            if (target.getLocation().distance(playerLoc) <= 200) { // 200 block radius
+                if (isPlayerIgnored(target, player)) continue;
+                target.spigot().sendMessage(net.md_5.bungee.api.chat.TextComponent.fromLegacyText(formattedMessage));
+            }
+        }
+    }
+    
+    // Message logging system
+    private List<String> chatLog = new ArrayList<>();
+    private Map<String, List<String>> playerChatLog = new HashMap<>();
+    
+    public void logMessage(String playerName, String message) {
+        String logEntry = "[" + new Date() + "] " + playerName + ": " + message;
+        chatLog.add(logEntry);
+        
+        // Keep only last 1000 messages
+        if (chatLog.size() > 1000) {
+            chatLog = chatLog.subList(chatLog.size() - 1000, chatLog.size());
+        }
+        
+        // Log player-specific messages
+        playerChatLog.computeIfAbsent(playerName, k -> new ArrayList<>()).add(logEntry);
+        
+        // Keep only last 100 messages per player
+        List<String> playerLog = playerChatLog.get(playerName);
+        if (playerLog.size() > 100) {
+            playerChatLog.put(playerName, playerLog.subList(playerLog.size() - 100, playerLog.size()));
+        }
+    }
+    
+    public List<String> getPlayerChatLog(String playerName, int count) {
+        List<String> log = playerChatLog.getOrDefault(playerName, new ArrayList<>());
+        int size = log.size();
+        if (size <= count) {
+            return new ArrayList<>(log);
+        } else {
+            return new ArrayList<>(log.subList(size - count, size));
+        }
+    }
+    
+    public List<String> searchChatLog(String keyword) {
+        List<String> results = new ArrayList<>();
+        for (String logEntry : chatLog) {
+            if (logEntry.toLowerCase().contains(keyword.toLowerCase())) {
+                results.add(logEntry);
+            }
+        }
+        return results;
+    }
+    
+    // Auto-filter system
+    private List<String> bannedWords = Arrays.asList("badword1", "badword2"); // In real implementation, load from config
+    
+    public String filterMessage(String message) {
+        String filtered = message;
+        for (String word : bannedWords) {
+            filtered = filtered.replaceAll("(?i)" + Pattern.quote(word), "***");
+        }
+        return filtered;
+    }
+    
+    // Report system
+    private Map<UUID, List<String>> reports = new HashMap<>();
+    
+    public void addReport(Player reporter, Player reported, String message, String reason) {
+        UUID reportedId = reported.getUniqueId();
+        String reportEntry = "[" + new Date() + "] " + reporter.getName() + " reported " + 
+                           reported.getName() + " for: " + reason + " (Message: " + message + ")";
+        
+        reports.computeIfAbsent(reportedId, k -> new ArrayList<>()).add(reportEntry);
+        
+        // Notify online moderators
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (player.hasPermission("chatplugin.moderator")) {
+                player.sendMessage(ChatColor.RED + "[REPORT] " + ChatColor.WHITE + reportEntry);
+            }
+        }
     }
 }

@@ -1,12 +1,78 @@
-# Default chat settings
-default_settings:
-  showLocalChat: true
-  showGlobalChat: true
-  showWhisperChat: true
-  showPoliceChat: true
-  showJoinLeave: true
-  showPrivateMessages: true
-  receiveMentionPings: true
-  receiveEveryonePings: true
-  showChatBubbles: false
-  enableCapsProtection: true
+# Chat Plugin Configuration
+# Global settings for the chat plugin
+
+# Chat formatting settings
+chat-format:
+  global-prefix: "&7[&fГлобальный&7] "
+  police-prefix: "&7[&cПолиция&7] "
+  whisper-prefix: "&7[&eШепот&7] "
+  local-prefix: "&7[&aЛокальный&7] "
+  afk-suffix: " &7(AFk)"
+
+# Message settings
+messages:
+  join-message: "&a[+] &f%player%"
+  quit-message: "&c[-] &f%player%"
+  afk-toggle: "&e%player% теперь в AFK"
+  afk-leave: "&e%player% возвращается из AFK"
+  afk-join: "&e%player% возвращается из AFK"
+  afk-quit: "&e%player% уходит в AFK"
+  muted-message: "&cВы не можете писать в чат, пока вы в муте!"
+  gagged-message: "&cВы заглушены и не можете писать в чат!"
+
+# Filter settings
+filter:
+  enabled: true
+  banned-words:
+    - "badword1"
+    - "badword2"
+    - "spam"
+  replacement: "***"
+
+# Auto-caps protection
+caps-protection:
+  enabled: true
+  threshold: 0.6  # 60% of letters in caps
+
+# Chat logging
+logging:
+  enabled: true
+  max-entries: 1000
+  max-player-entries: 100
+
+# Discord integration settings (if using DiscordSRV)
+discord:
+  enabled: false
+  webhook-url: ""
+  chat-bridge: true
+  format: "<%player%> %message%"
+
+# Default player settings
+default-settings:
+  show-local-chat: true
+  show-global-chat: true
+  show-whisper-chat: true
+  show-police-chat: true
+  show-join-leave: true
+  show-private-messages: true
+  receive-mention-pings: true
+  receive-everyone-pings: true
+  show-chat-bubbles: false
+  enable-caps-protection: true
+
+# Command settings
+commands:
+  nick:
+    enabled: true
+    max-length: 16
+    allowed-characters: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_ "
+  glow:
+    enabled: true
+  emote:
+    enabled: true
+  whisper:
+    enabled: true
+    range: 3
+  shout:
+    enabled: true
+    range: 200
