@@ -1,74 +1,63 @@
 name: ChatPlugin
-version: 1.0
+version: 1.0.0
 main: com.chatplugin.ChatPlugin
-api-version: 1.19
-description: Advanced chat plugin with local, global, police, whisper chat and more
-author: YourName
+api-version: 1.16
+description: Advanced chat plugin with multiple features
+author: ChatPlugin Developer
 commands:
   chatsettings:
-    description: Open chat settings menu
+    description: Open chat settings GUI
     usage: /chatsettings
   pm:
-    description: Send private message to a player
+    description: Send private message
     usage: /pm <player> <message>
-    aliases: [msg, w, tell]
+    aliases: [msg]
   r:
     description: Reply to last private message
     usage: /r <message>
   ignore:
-    description: Ignore/unignore a player
+    description: Toggle ignoring a player
     usage: /ignore <player>
   viewinv:
     description: View another player's inventory
     usage: /viewinv <player>
-    permission: chatplugin.viewinv
   viewec:
     description: View another player's ender chest
     usage: /viewec <player>
-    permission: chatplugin.viewec
   nick:
     description: Change your nickname
-    usage: /nick <new_nick>
-    permission: chatplugin.nick
+    usage: /nick <nickname>
   color:
-    description: Apply color to your message
-    usage: /color <color_code> <message>
-    permission: chatplugin.color
+    description: Send colored message
+    usage: /color <color> <message>
   emote:
-    description: Send an emote
+    description: Send emote message
     usage: /emote <action>
-    aliases: [me, em]
-    permission: chatplugin.emote
   whisper:
-    description: Whisper to nearby players
+    description: Send whisper message (close players only)
     usage: /whisper <message>
-    aliases: [wsp, shh]
-    permission: chatplugin.whisper
   shout:
-    description: Shout to a larger area
+    description: Send shout message (large area)
     usage: /shout <message>
-    aliases: [scream]
-    permission: chatplugin.shout
   filter:
-    description: Manage chat filter
+    description: Manage chat filter (admin only)
     usage: /filter <add/remove/list> <word>
     permission: chatplugin.filter
   gag:
-    description: Gag a player (prevent from chatting)
+    description: Gag a player (admin only)
     usage: /gag <player>
     permission: chatplugin.gag
   mute:
-    description: Mute a player
+    description: Mute a player (admin only)
     usage: /mute <player>
     permission: chatplugin.mute
   warn:
-    description: Warn a player
+    description: Warn a player (admin only)
     usage: /warn <player> <reason>
     permission: chatplugin.warn
   report:
     description: Report a player
     usage: /report <player> <reason>
-    permission: chatplugin.report
   chatlog:
     description: View chat logs
     usage: /chatlog [player] [count]
@@ -78,68 +67,30 @@ commands:
     usage: /findchat <keyword>
     permission: chatplugin.findchat
   glow:
-    description: Send glowing text
+    description: Send glowing text message
     usage: /glow <message>
-    permission: chatplugin.glow
 permissions:
   chatplugin.police:
-    description: Allows access to police chat
+    description: Permission to use police chat
     default: false
-  chatplugin.viewinv:
-    description: Allows viewing other players' inventories
-    default: op
-  chatplugin.viewec:
-    description: Allows viewing other players' ender chests
-    default: op
-  chatplugin.admin:
-    description: Allows access to admin commands
-    default: op
-  chatplugin.nick:
-    description: Allows changing nickname
-    default: true
-  chatplugin.color:
-    description: Allows using colored text
-    default: true
-  chatplugin.emote:
-    description: Allows using emotes
-    default: true
-  chatplugin.whisper:
-    description: Allows whispering to nearby players
-    default: true
-  chatplugin.shout:
-    description: Allows shouting to larger area
-    default: true
   chatplugin.filter:
-    description: Allows managing chat filter
+    description: Permission to manage chat filter
     default: op
   chatplugin.gag:
-    description: Allows gagging players
+    description: Permission to gag players
     default: op
   chatplugin.mute:
-    description: Allows muting players
+    description: Permission to mute players
     default: op
   chatplugin.warn:
-    description: Allows warning players
+    description: Permission to warn players
     default: op
-  chatplugin.report:
-    description: Allows reporting players
-    default: true
+  chatplugin.moderator:
+    description: Permission to receive reports
+    default: op
   chatplugin.chatlog:
-    description: Allows viewing chat logs
+    description: Permission to view chat logs
     default: op
   chatplugin.findchat:
-    description: Allows searching chat logs
+    description: Permission to search chat logs
     default: op
-  chatplugin.glow:
-    description: Allows sending glowing text
-    default: true
-  chatplugin.moderator:
-    description: Moderator permissions
-    default: op
-    children:
-      chatplugin.chatlog: true
-      chatplugin.findchat: true
-      chatplugin.gag: true
-      chatplugin.mute: true
-      chatplugin.warn: true
-      chatplugin.filter: true

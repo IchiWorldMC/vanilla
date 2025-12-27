@@ -974,8 +974,8 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
         String result = message;
         
         // Common emoji replacements
-        result = result.replaceAll(":\)", "☺");
-        result = result.replaceAll(":\\(", "☹");
+        result = result.replaceAll(":\\)", "☺");
+        result = result.replaceAll(":\\\\\\(", "☹");
         result = result.replaceAll(":D", "☻");
         result = result.replaceAll(":p", "😛");
         result = result.replaceAll(":P", "😛");
@@ -990,16 +990,16 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
         result = result.replaceAll(":S", "😅");
         result = result.replaceAll("o_O", "😳");
         result = result.replaceAll(":@", "😠");
-        result = result.replaceAll(">:\\(", "😡");
+        result = result.replaceAll(">:\\\\(", "😡");
         result = result.replaceAll(":3", "😺");
         result = result.replaceAll("\\^_\\^", "😊");
         result = result.replaceAll("\\-_\\-", "😑");
-        result = result.replaceAll("\\.-\\.", "😐");
+        result = result.replaceAll("\\.\\-\\.", "😐");
         result = result.replaceAll(":\\+1:", "👍");
         result = result.replaceAll(":'\\(", "😢");
         result = result.replaceAll(":heel:", "🖕");
         result = result.replaceAll(":shrug:", "¯\\\\_(ツ)_/¯");
-        result = result.replaceAll(":tableflip:", "(╯°□°）╯");
+        result = result.replaceAll(":tableflip:", "╯°□°）╯");
         result = result.replaceAll(":lenny:", "( ͡° ͜ʖ ͡°)");
         
         return result;
@@ -1093,17 +1093,17 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
             }
         }
     }
-    
+
     // Shout system (broadcast to larger area)
     public void handleShout(Player player, String message, ChatSettings settings) {
         if (!settings.showGlobalChat) {
             player.sendMessage(ChatColor.RED + "Вы отключили глобальный чат!");
             return;
         }
-        
+
         Location playerLoc = player.getLocation();
         String formattedMessage = ChatColor.RED + "[Крик] " + ChatColor.WHITE + player.getName() + ": " + message.toUpperCase();
-        
+
         for (Player target : player.getWorld().getPlayers()) {
             if (target.getLocation().distance(playerLoc) <= 200) { // 200 block radius
                 if (isPlayerIgnored(target, player)) continue;
@@ -1111,30 +1111,30 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
             }
         }
     }
-    
+
     // Message logging system
     private List<String> chatLog = new ArrayList<>();
     private Map<String, List<String>> playerChatLog = new HashMap<>();
-    
+
     public void logMessage(String playerName, String message) {
         String logEntry = "[" + new Date() + "] " + playerName + ": " + message;
         chatLog.add(logEntry);
-        
+
         // Keep only last 1000 messages
         if (chatLog.size() > 1000) {
             chatLog = chatLog.subList(chatLog.size() - 1000, chatLog.size());
         }
-        
+
         // Log player-specific messages
         playerChatLog.computeIfAbsent(playerName, k -> new ArrayList<>()).add(logEntry);
-        
+
         // Keep only last 100 messages per player
         List<String> playerLog = playerChatLog.get(playerName);
         if (playerLog.size() > 100) {
             playerChatLog.put(playerName, playerLog.subList(playerLog.size() - 100, playerLog.size()));
         }
     }
-    
+
     public List<String> getPlayerChatLog(String playerName, int count) {
         List<String> log = playerChatLog.getOrDefault(playerName, new ArrayList<>());
         int size = log.size();
@@ -1144,7 +1144,7 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
             return new ArrayList<>(log.subList(size - count, size));
         }
     }
-    
+
     public List<String> searchChatLog(String keyword) {
         List<String> results = new ArrayList<>();
         for (String logEntry : chatLog) {
@@ -1154,10 +1154,10 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
         }
         return results;
     }
-    
+
     // Auto-filter system
     private List<String> bannedWords = Arrays.asList("badword1", "badword2"); // In real implementation, load from config
-    
+
     public String filterMessage(String message) {
         String filtered = message;
         for (String word : bannedWords) {
@@ -1165,22 +1165,420 @@ public class ChatPlugin extends JavaPlugin implements Listener, CommandExecutor,
         }
         return filtered;
     }
-    
+
     // Report system
     private Map<UUID, List<String>> reports = new HashMap<>();
-    
+
     public void addReport(Player reporter, Player reported, String message, String reason) {
         UUID reportedId = reported.getUniqueId();
-        String reportEntry = "[" + new Date() + "] " + reporter.getName() + " reported " + 
+        String reportEntry = "[" + new Date() + "] " + reporter.getName() + " reported " +
                            reported.getName() + " for: " + reason + " (Message: " + message + ")";
-        
+
         reports.computeIfAbsent(reportedId, k -> new ArrayList<>()).add(reportEntry);
-        
+
         // Notify online moderators
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (player.hasPermission("chatplugin.moderator")) {
                 player.sendMessage(ChatColor.RED + "[REPORT] " + ChatColor.WHITE + reportEntry);
             }
         }
+    }
+}
+
+class ChatSettings {
+    public boolean showLocalChat = true;
+    public boolean showGlobalChat = true;
+    public boolean showWhisperChat = true;
+    public boolean showPoliceChat = true;
+    public boolean showJoinLeave = true;
+    public boolean showPrivateMessages = true;
+    public boolean receiveMentionPings = true;
+    public boolean receiveEveryonePings = true;
+    public boolean showChatBubbles = false;
+    public boolean enableCapsProtection = true;
+    public Set<UUID> ignoredPlayers = new HashSet<>();
+    
+    public void loadFromConfig(FileConfiguration config, String path) {
+        showLocalChat = config.getBoolean(path + ".showLocalChat", true);
+        showGlobalChat = config.getBoolean(path + ".showGlobalChat", true);
+        showWhisperChat = config.getBoolean(path + ".showWhisperChat", true);
+        showPoliceChat = config.getBoolean(path + ".showPoliceChat", true);
+        showJoinLeave = config.getBoolean(path + ".showJoinLeave", true);
+        showPrivateMessages = config.getBoolean(path + ".showPrivateMessages", true);
+        receiveMentionPings = config.getBoolean(path + ".receiveMentionPings", true);
+        receiveEveryonePings = config.getBoolean(path + ".receiveEveryonePings", true);
+        showChatBubbles = config.getBoolean(path + ".showChatBubbles", false);
+        enableCapsProtection = config.getBoolean(path + ".enableCapsProtection", true);
+        
+        // Load ignored players
+        ignoredPlayers.clear();
+        for (String uuidStr : config.getStringList(path + ".ignoredPlayers")) {
+            try {
+                ignoredPlayers.add(UUID.fromString(uuidStr));
+            } catch (IllegalArgumentException e) {
+                // Invalid UUID, skip
+            }
+        }
+    }
+    
+    public void saveToConfig(FileConfiguration config, String path) {
+        config.set(path + ".showLocalChat", showLocalChat);
+        config.set(path + ".showGlobalChat", showGlobalChat);
+        config.set(path + ".showWhisperChat", showWhisperChat);
+        config.set(path + ".showPoliceChat", showPoliceChat);
+        config.set(path + ".showJoinLeave", showJoinLeave);
+        config.set(path + ".showPrivateMessages", showPrivateMessages);
+        config.set(path + ".receiveMentionPings", receiveMentionPings);
+        config.set(path + ".receiveEveryonePings", receiveEveryonePings);
+        config.set(path + ".showChatBubbles", showChatBubbles);
+        config.set(path + ".enableCapsProtection", enableCapsProtection);
+        
+        // Save ignored players
+        java.util.List<String> ignoredList = new java.util.ArrayList<>();
+        for (UUID uuid : ignoredPlayers) {
+            ignoredList.add(uuid.toString());
+        }
+        config.set(path + ".ignoredPlayers", ignoredList);
+    }
+}
+
+class ChatSettingsGUI implements Listener {
+    
+    private static final int INVENTORY_SIZE = 27;
+    private static final String INVENTORY_TITLE = "Настройки чата";
+    
+    public void openSettingsGUI(Player player) {
+        ChatSettings settings = ChatPlugin.getInstance().getPlayerSettings(player);
+        if (settings == null) {
+            settings = new ChatSettings();
+            ChatPlugin.getInstance().setPlayerSettings(player, settings);
+        }
+        
+        Inventory inventory = Bukkit.createInventory(null, INVENTORY_SIZE, INVENTORY_TITLE);
+        
+        // Local chat toggle
+        ItemStack localChatItem = createToggleItem(
+            Material.STONE, 
+            "Локальный чат", 
+            "Показывать локальный чат", 
+            settings.showLocalChat
+        );
+        localChatItem.setAmount(1);
+        inventory.setItem(0, localChatItem);
+        
+        // Global chat toggle
+        ItemStack globalChatItem = createToggleItem(
+            Material.IRON_INGOT, 
+            "Глобальный чат", 
+            "Показывать глобальный чат", 
+            settings.showGlobalChat
+        );
+        globalChatItem.setAmount(2);
+        inventory.setItem(1, globalChatItem);
+        
+        // Whisper chat toggle
+        ItemStack whisperChatItem = createToggleItem(
+            Material.FEATHER, 
+            "Шепчущий чат", 
+            "Показывать шепчущий чат", 
+            settings.showWhisperChat
+        );
+        whisperChatItem.setAmount(3);
+        inventory.setItem(2, whisperChatItem);
+        
+        // Police chat toggle
+        ItemStack policeChatItem = createToggleItem(
+            Material.BLUE_DYE, 
+            "Полицейский чат", 
+            "Показывать полицейский чат", 
+            settings.showPoliceChat
+        );
+        policeChatItem.setAmount(4);
+        inventory.setItem(3, policeChatItem);
+        
+        // Join/leave messages toggle
+        ItemStack joinLeaveItem = createToggleItem(
+            Material.PAPER, 
+            "Сообщения о входе/выходе", 
+            "Показывать сообщения о входе и выходе игроков", 
+            settings.showJoinLeave
+        );
+        joinLeaveItem.setAmount(5);
+        inventory.setItem(4, joinLeaveItem);
+        
+        // Private messages toggle
+        ItemStack privateMsgItem = createToggleItem(
+            Material.WRITABLE_BOOK, 
+            "Личные сообщения", 
+            "Показывать личные сообщения", 
+            settings.showPrivateMessages
+        );
+        privateMsgItem.setAmount(6);
+        inventory.setItem(5, privateMsgItem);
+        
+        // Mention pings toggle
+        ItemStack mentionPingsItem = createToggleItem(
+            Material.NOTE_BLOCK, 
+            "Пинги упоминаний", 
+            "Получать пинги при упоминании", 
+            settings.receiveMentionPings
+        );
+        mentionPingsItem.setAmount(7);
+        inventory.setItem(6, mentionPingsItem);
+        
+        // Everyone pings toggle
+        ItemStack everyonePingsItem = createToggleItem(
+            Material.BELL, 
+            "@everyone пинги", 
+            "Получать @everyone пинги", 
+            settings.receiveEveryonePings
+        );
+        everyonePingsItem.setAmount(8);
+        inventory.setItem(7, everyonePingsItem);
+        
+        // Chat bubbles toggle
+        ItemStack chatBubblesItem = createToggleItem(
+            Material.SEA_LANTERN, 
+            "Чат-баблы", 
+            "Показывать сообщения над головой", 
+            settings.showChatBubbles
+        );
+        chatBubblesItem.setAmount(9);
+        inventory.setItem(8, chatBubblesItem);
+        
+        // Caps protection toggle
+        ItemStack capsProtectionItem = createToggleItem(
+            Material.ANVIL, 
+            "Защита от капса", 
+            "Включить защиту от капса", 
+            settings.enableCapsProtection
+        );
+        capsProtectionItem.setAmount(10);
+        inventory.setItem(9, capsProtectionItem);
+        
+        // Ignored players info
+        ItemStack ignoredInfoItem = new ItemStack(Material.BARRIER);
+        ItemMeta ignoredMeta = ignoredInfoItem.getItemMeta();
+        ignoredMeta.setDisplayName(ChatColor.RED + "Игнорируемые игроки");
+        
+        List<String> lore = new ArrayList<>();
+        lore.add(ChatColor.GRAY + "Список игроков, чьи");
+        lore.add(ChatColor.GRAY + "сообщения вы не видите");
+        lore.add("");
+        lore.add(ChatColor.YELLOW + "Всего: " + settings.ignoredPlayers.size());
+        
+        ignoredMeta.setLore(lore);
+        ignoredInfoItem.setItemMeta(ignoredMeta);
+        inventory.setItem(11, ignoredInfoItem);
+        
+        // Close button
+        ItemStack closeItem = new ItemStack(Material.BARRIER);
+        ItemMeta closeMeta = closeItem.getItemMeta();
+        closeMeta.setDisplayName(ChatColor.RED + "Закрыть");
+        closeItem.setItemMeta(closeMeta);
+        inventory.setItem(26, closeItem);
+        
+        player.openInventory(inventory);
+    }
+    
+    private ItemStack createToggleItem(Material material, String name, String description, boolean enabled) {
+        ItemStack item = new ItemStack(material);
+        ItemMeta meta = item.getItemMeta();
+        
+        meta.setDisplayName((enabled ? ChatColor.GREEN : ChatColor.RED) + name);
+        
+        List<String> lore = new ArrayList<>();
+        lore.add(ChatColor.GRAY + description);
+        lore.add("");
+        lore.add(enabled ? ChatColor.GREEN + "Включено" : ChatColor.RED + "Выключено");
+        lore.add(ChatColor.YELLOW + "Нажмите для изменения");
+        
+        meta.setLore(lore);
+        item.setItemMeta(meta);
+        
+        return item;
+    }
+    
+    @EventHandler
+    public void onInventoryClick(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player)) {
+            return;
+        }
+        
+        Player player = (Player) event.getWhoClicked();
+        String inventoryTitle = event.getView().getTitle();
+        
+        if (!inventoryTitle.equals(INVENTORY_TITLE)) {
+            return;
+        }
+        
+        event.setCancelled(true); // Prevent taking items
+        
+        ItemStack clickedItem = event.getCurrentItem();
+        if (clickedItem == null || clickedItem.getType() == Material.AIR) {
+            return;
+        }
+        
+        ChatSettings settings = ChatPlugin.getInstance().getPlayerSettings(player);
+        if (settings == null) {
+            settings = new ChatSettings();
+            ChatPlugin.getInstance().setPlayerSettings(player, settings);
+        }
+        
+        int slot = event.getSlot();
+        
+        switch (slot) {
+            case 0: // Local chat
+                settings.showLocalChat = !settings.showLocalChat;
+                updateInventoryItem(player, slot, settings.showLocalChat);
+                break;
+            case 1: // Global chat
+                settings.showGlobalChat = !settings.showGlobalChat;
+                updateInventoryItem(player, slot, settings.showGlobalChat);
+                break;
+            case 2: // Whisper chat
+                settings.showWhisperChat = !settings.showWhisperChat;
+                updateInventoryItem(player, slot, settings.showWhisperChat);
+                break;
+            case 3: // Police chat
+                settings.showPoliceChat = !settings.showPoliceChat;
+                updateInventoryItem(player, slot, settings.showPoliceChat);
+                break;
+            case 4: // Join/leave messages
+                settings.showJoinLeave = !settings.showJoinLeave;
+                updateInventoryItem(player, slot, settings.showJoinLeave);
+                break;
+            case 5: // Private messages
+                settings.showPrivateMessages = !settings.showPrivateMessages;
+                updateInventoryItem(player, slot, settings.showPrivateMessages);
+                break;
+            case 6: // Mention pings
+                settings.receiveMentionPings = !settings.receiveMentionPings;
+                updateInventoryItem(player, slot, settings.receiveMentionPings);
+                break;
+            case 7: // Everyone pings
+                settings.receiveEveryonePings = !settings.receiveEveryonePings;
+                updateInventoryItem(player, slot, settings.receiveEveryonePings);
+                break;
+            case 8: // Chat bubbles
+                settings.showChatBubbles = !settings.showChatBubbles;
+                updateInventoryItem(player, slot, settings.showChatBubbles);
+                break;
+            case 9: // Caps protection
+                settings.enableCapsProtection = !settings.enableCapsProtection;
+                updateInventoryItem(player, slot, settings.enableCapsProtection);
+                break;
+            case 26: // Close button
+                player.closeInventory();
+                break;
+        }
+        
+        // Save settings
+        ChatPlugin.getInstance().setPlayerSettings(player, settings);
+    }
+    
+    private void updateInventoryItem(Player player, int slot, boolean enabled) {
+        Inventory inventory = player.getOpenInventory().getTopInventory();
+        ItemStack item = inventory.getItem(slot);
+        
+        if (item != null) {
+            ItemMeta meta = item.getItemMeta();
+            String name = meta.getDisplayName().replace(ChatColor.GREEN.toString(), "")
+                                   .replace(ChatColor.RED.toString(), "");
+            
+            meta.setDisplayName((enabled ? ChatColor.GREEN : ChatColor.RED) + name);
+            
+            List<String> lore = meta.getLore();
+            if (lore != null && lore.size() >= 3) {
+                lore.set(2, enabled ? ChatColor.GREEN + "Включено" : ChatColor.RED + "Выключено");
+                meta.setLore(lore);
+            }
+            
+            item.setItemMeta(meta);
+            inventory.setItem(slot, item);
+        }
+    }
+}
+
+class PlaceholderHandler {
+    
+    public static String processPlaceholders(Player player, String message) {
+        String result = message;
+        
+        // Handle ^loc placeholder (world and coordinates)
+        if (result.contains("^loc")) {
+            String locText = ChatColor.GOLD + "[" + 
+                player.getWorld().getName() + 
+                " X:" + player.getLocation().getBlockX() + 
+                " Y:" + player.getLocation().getBlockY() + 
+                " Z:" + player.getLocation().getBlockZ() + "]";
+            result = result.replace("^loc", locText);
+        }
+        
+        // Handle ^item placeholder (current item in hand)
+        ItemStack itemInHand = player.getInventory().getItemInMainHand();
+        if (result.contains("^item")) {
+            String itemText;
+            if (itemInHand.getType() != Material.AIR) {
+                itemText = ChatColor.YELLOW + "[" + itemInHand.getType().name() + "]";
+            } else {
+                itemText = ChatColor.YELLOW + "[Пустая рука]";
+            }
+            result = result.replace("^item", itemText);
+        }
+        
+        // Handle ^inv placeholder (inventory viewer)
+        if (result.contains("^inv")) {
+            TextComponent invComponent = new TextComponent(ChatColor.AQUA + "[Инвентарь " + player.getName() + "]");
+            invComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/viewinv " + player.getName()));
+            invComponent.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, 
+                new ComponentBuilder("Нажмите, чтобы посмотреть инвентарь").create()));
+            
+            // We need to replace the placeholder with a clickable component
+            // For now, we'll just replace with the text version
+            result = result.replace("^inv", ChatColor.AQUA + "[Инвентарь " + player.getName() + "]");
+        }
+        
+        // Handle ^ec placeholder (ender chest viewer)
+        if (result.contains("^ec")) {
+            TextComponent ecComponent = new TextComponent(ChatColor.LIGHT_PURPLE + "[Эндер-сундук " + player.getName() + "]");
+            ecComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/viewec " + player.getName()));
+            ecComponent.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, 
+                new ComponentBuilder("Нажмите, чтобы посмотреть эндер-сундук").create()));
+            
+            // We need to replace the placeholder with a clickable component
+            // For now, we'll just replace with the text version
+            result = result.replace("^ec", ChatColor.LIGHT_PURPLE + "[Эндер-сундук " + player.getName() + "]");
+        }
+        
+        return result;
+    }
+    
+    public static void openInventoryView(Player viewer, Player target) {
+        Inventory inv = Bukkit.createInventory(null, 54, "Инвентарь " + target.getName());
+        
+        // Copy target's inventory contents
+        for (int i = 0; i < target.getInventory().getSize(); i++) {
+            ItemStack item = target.getInventory().getItem(i);
+            if (item != null) {
+                inv.setItem(i, item.clone()); // Clone to prevent modification
+            }
+        }
+        
+        viewer.openInventory(inv);
+    }
+    
+    public static void openEnderChestView(Player viewer, Player target) {
+        Inventory ec = Bukkit.createInventory(null, 27, "Эндер-сундук " + target.getName());
+        
+        // Copy target's ender chest contents
+        for (int i = 0; i < target.getEnderChest().getSize(); i++) {
+            ItemStack item = target.getEnderChest().getItem(i);
+            if (item != null) {
+                ec.setItem(i, item.clone()); // Clone to prevent modification
+            }
+        }
+        
+        viewer.openInventory(ec);
     }
 }

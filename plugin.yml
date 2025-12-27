@@ -1,0 +1,96 @@
+name: ChatPlugin
+version: 1.0.0
+main: com.chatplugin.ChatPlugin
+api-version: 1.16
+description: Advanced chat plugin with multiple features
+author: ChatPlugin Developer
+commands:
+  chatsettings:
+    description: Open chat settings GUI
+    usage: /chatsettings
+  pm:
+    description: Send private message
+    usage: /pm <player> <message>
+    aliases: [msg]
+  r:
+    description: Reply to last private message
+    usage: /r <message>
+  ignore:
+    description: Toggle ignoring a player
+    usage: /ignore <player>
+  viewinv:
+    description: View another player's inventory
+    usage: /viewinv <player>
+  viewec:
+    description: View another player's ender chest
+    usage: /viewec <player>
+  nick:
+    description: Change your nickname
+    usage: /nick <nickname>
+  color:
+    description: Send colored message
+    usage: /color <color> <message>
+  emote:
+    description: Send emote message
+    usage: /emote <action>
+  whisper:
+    description: Send whisper message (close players only)
+    usage: /whisper <message>
+  shout:
+    description: Send shout message (large area)
+    usage: /shout <message>
+  filter:
+    description: Manage chat filter (admin only)
+    usage: /filter <add/remove/list> <word>
+    permission: chatplugin.filter
+  gag:
+    description: Gag a player (admin only)
+    usage: /gag <player>
+    permission: chatplugin.gag
+  mute:
+    description: Mute a player (admin only)
+    usage: /mute <player>
+    permission: chatplugin.mute
+  warn:
+    description: Warn a player (admin only)
+    usage: /warn <player> <reason>
+    permission: chatplugin.warn
+  report:
+    description: Report a player
+    usage: /report <player> <reason>
+  chatlog:
+    description: View chat logs
+    usage: /chatlog [player] [count]
+    permission: chatplugin.chatlog
+  findchat:
+    description: Search chat logs
+    usage: /findchat <keyword>
+    permission: chatplugin.findchat
+  glow:
+    description: Send glowing text message
+    usage: /glow <message>
+permissions:
+  chatplugin.police:
+    description: Permission to use police chat
+    default: false
+  chatplugin.filter:
+    description: Permission to manage chat filter
+    default: op
+  chatplugin.gag:
+    description: Permission to gag players
+    default: op
+  chatplugin.mute:
+    description: Permission to mute players
+    default: op
+  chatplugin.warn:
+    description: Permission to warn players
+    default: op
+  chatplugin.moderator:
+    description: Permission to receive reports
+    default: op
+  chatplugin.chatlog:
+    description: Permission to view chat logs
+    default: op
+  chatplugin.findchat:
+    description: Permission to search chat logs
+    default: op
