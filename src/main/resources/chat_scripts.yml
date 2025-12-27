@@ -1,0 +1,785 @@
+chat_settings:
+  type: data
+  debug: false
+  data:
+    settings:
+      global_chat:
+        setting: ✉ Глобальный чат
+        description: Нажмите, чтобы перестать видеть любые сообщения из внешнего мира
+        command: allowglobalchat
+        name: global
+        on: ✔
+        off: ✘
+      local_chat:
+        setting: ✉ Локальный чат
+        description: Нажмите, чтобы перестать видеть любые сообщения вблизи
+        command: allowlocalchat
+        name: local
+        on: ✔
+        off: ✘
+      user_pings:
+        setting: 🔔 Пинги по нику
+        description: Нажмите, чтобы больше вас никто не пинговал лично
+        command: allowpings
+        name: pings
+        on: ✔
+        off: ✘
+      everyone:
+        setting: 🔔 Пинги @everyone
+        description: Нажмите, чтобы больше вас никто не пинговал
+        command: alloweveryone
+        name: everyone
+        on: ✔
+        off: ✘
+      stream:
+        setting: ⏺ Уведомления о стримах
+        description: Нажмите, чтобы больше не видеть уведомления о стримах
+        command: allowstreams
+        name: stream
+        on: ✔
+        off: ✘
+  #    join:
+  #      setting: 🔔 Сообщение при заходе и выходе
+  #      description: Нажмите, чтобы больше не видеть заходы и выходы игроков
+  #      command: allowjoinmessage
+  #      name: join
+  #      on: ✔
+  #      off: ✘
+
+chatsettings_cmd:
+  type: command
+  description: bebra
+  name: chatsettings
+  usage: /chatsettings
+  aliases:
+  - settings
+  script:
+    - define settings <script[chat_settings].data_key[data]>
+    - define category <[settings].deep_get[settings]>
+
+    # - define chat_settings <server.flag[chat_settings.data].keys.filter_tag[<server.flag[reports.data.<[filter_value]>.player].equals[<player.name>]>]||<list>>
+    # - define chat_settingsData <server.flag[chat_settings.data.<[player]>]>
+
+    - narrate '<n><&7> ✎ <&6>Настройка чата NameServerNeDMC<n>'
+    - foreach <[category]>:
+      - define option <player.flag[chatsetting.<[value].get[name]>]||on>
+      - if <[option].equals[on]>:
+        - define color <&a>
+        - define replacer <[value].get[setting].replace_text[🔔].with[<&6>🔔<&r>].replace_text[⏺].with[<&c>⏺<&r>].replace_text[✉].with[✉<&r>]>
+      - else:
+        - define color <&c>
+        - define replacer <[value].get[setting].replace_text[🔔].with[<&6><&m>🔔<&r>].replace_text[✉].with[<&m>✉<&r>].replace_text[⏺].with[<&c><&m>⏺<&r>]>
+      - define command <[value].get[command]>
+      - narrate ' <[replacer]> — <[color]><[value].get[<[option]>].on_click[/<[command]>].on_hover[<&7><[value].get[description]>]>'
+    #- define ignorelist <player.flag[ignorelist].separated_by[, ]||никого>
+    - define ignorelist <list>
+    - foreach <player.flag[ignorelist]>:
+      - if <player.flag[ignorelist].size.equals[0]||true>:
+        - define ignorelist:->:никого
+      - else:
+        - define ignorelist:->:<[value].on_hover[<&7>Нажмите, чтобы больше не игнорировать].on_click[/ignore <[value]>]>
+    - if <player.flag[ignorelist].size.equals[0]>:
+      - define ignorelist:->:никого
+    - narrate '<n> <&6>Сейчас вы игнорируете:<&7> <[ignorelist].separated_by[, ]>'
+
+ignore_cmd:
+  type: command
+  description: bebra
+  name: ignore
+  usage: /ignore
+  script:
+    - define arg <context.args.get[1]||null>
+    - define player <server.match_offline_player[<[arg]>]||null>
+    - if <[player]> == null:
+      - define ignorelist <list>
+      - foreach <player.flag[ignorelist]>:
+        - if <player.flag[ignorelist].size.equals[0]||true>:
+          - define ignorelist:->:никого
+        - else:
+          - define ignorelist:->:<[value].on_hover[<&7>Нажмите, чтобы больше не игнорировать].on_click[/ignore <[value]>]>
+      - if <player.flag[ignorelist].size.equals[0]>:
+        - define ignorelist:->:никого
+      - narrate '<n><&6>Сейчас вы игнорируете:<&7> <[ignorelist].separated_by[, ]>'
+      #- narrate '<&6>Сейчас вы игнорируете:<&7> <player.flag[ignorelist].separated_by[, ]||никого>'
+      - stop
+    - if <[player].name> == <player.name>:
+      - narrate '<&c>Вы не можете манипулировать с собой!'
+      - stop
+    - define ignorelist <player.flag[ignorelist].as[list]||<list>>
+    - if <[player].name.advanced_matches[<[ignorelist]>]>:
+      - define ignorelist:<-:<[arg]>
+      - flag <player> ignorelist:<[ignorelist]>
+      - narrate '<&a>Вы больше не игнорируете игрока <[player].name>!'
+      - stop
+    - define ignorelist:->:<[arg]>
+    - flag <player> ignorelist:<[ignorelist]>
+    - narrate '<&a>Вы успешно кинули в игнор игрока <[player].name>!'
+
+allowpings:
+  type: command
+  description: bebra
+  name: allowpings
+  usage: /allowpings
+  script:
+    #- flag <player> pingus:<player.flag[pingus].not||false>
+    - if <player.flag[chatsetting.pings].equals[off]||false>:
+      - narrate '<&6>🔔 <&a>Пинги включены!'
+      - flag <player> chatsetting.pings:on
+    - else:
+      - narrate '<&6><&m>🔔<&r> <&c>Пинги отключены!'
+      - flag <player> chatsetting.pings:off
+    - run chatsettings_cmd
+
+allowinteractive:
+  type: command
+  description: bebra
+  name: allowinteractive
+  usage: /allowinteractive
+  script:
+    #- flag <player> pingus:<player.flag[pingus].not||false>
+    - if <player.flag[chatsetting.interactive].equals[off]||false>:
+      - narrate '<&6>✉ <&a>Интерактивное меню включено!'
+      - flag <player> chatsetting.interactive:on
+    - else:
+      - narrate '<&6><&m>✉<&r> <&c>Интерактивное меню отключено!'
+      - flag <player> chatsetting.interactive:off
+    - run chatsettings_cmd
+
+alloweveryone:
+  type: command
+  description: bebra
+  name: alloweveryone
+  usage: /alloweveryone
+  script:
+    #- flag <player> pingus:<player.flag[pingus].not||false>
+    - if <player.flag[chatsetting.everyone].equals[off]||false>:
+      - narrate '<&6>🔔 <&a>Пинги @everyone включены!'
+      - flag <player> chatsetting.everyone:on
+    - else:
+      - narrate '<&6><&m>🔔<&r> <&c>Пинги @everyone отключены!'
+      - flag <player> chatsetting.everyone:off
+    - run chatsettings_cmd
+
+allowglobalchat:
+  type: command
+  description: bebra
+  name: allowglobalchat
+  usage: /allowglobalchat
+  script:
+    #- flag <player> global:<player.flag[global].not||false>
+    - if <player.flag[chatsetting.global].equals[off]||false>:
+      - narrate '<&f>✉ <&a>Глобальный чат включен!'
+      - flag <player> chatsetting.global:on
+    - else:
+      - narrate '<&f><&m>✉<&r> <&c>Глобальный чат выключен!'
+      - flag <player> chatsetting.global:off
+    - run chatsettings_cmd
+
+allowlocalchat:
+  type: command
+  description: bebra
+  name: allowlocalchat
+  usage: /allowlocalchat
+  script:
+    #- flag <player> global:<player.flag[global].not||false>
+    - if <player.flag[chatsetting.local].equals[off]||false>:
+      - narrate '<&f>✉ <&a>Локальный чат включен!'
+      - flag <player> chatsetting.local:on
+    - else:
+      - narrate '<&f><&m>✉<&r> <&c>Локальный чат выключен!'
+      - flag <player> chatsetting.local:off
+    - run chatsettings_cmd
+
+allowjoinmessage:
+  type: command
+  description: bebra
+  name: allowjoinmessage
+  usage: /allowjoinmessage
+  script:
+    #- flag <player> global:<player.flag[global].not||false>
+    - if <player.flag[chatsetting.join].equals[off]||false>:
+      - narrate '<&f>✉ <&a>Сообщение при заходе и выходе включено!'
+      - flag <player> chatsetting.join:on
+    - else:
+      - narrate '<&f><&m>✉<&r> <&c>Сообщение при заходе и выходе выключено!'
+      - flag <player> chatsetting.join:off
+    - run chatsettings_cmd
+
+allowstreams:
+  type: command
+  description: bebra
+  name: allowstreams
+  usage: /allowstreams
+  script:
+    #- flag <player> streams:<player.flag[streams].not||false>
+    - if <player.flag[chatsetting.stream].equals[off]||false>:
+      - narrate '<&c>⏺<&r> <&a>Уведомления о стримах включены!'
+      - flag <player> chatsetting.stream:on
+    - else:
+      - narrate '<&c><&m>⏺<&r> <&c>Уведомления о стримах выключены!'
+      - flag <player> chatsetting.stream:off
+    - run chatsettings_cmd
+
+chatSettings:
+  debug: false
+  type: data
+  data:
+    allowed_formatters:
+      '&1': <&1>
+      '&2': <&2>
+      '&3': <&3>
+      '&4': <&4>
+      '&5': <&5>
+      '&6': <&6>
+      '&9': <&9>
+      '&0': <&0>
+      '&d': <&d>
+      '&b': <&b>
+      '&e': <&e>
+      '&k': <&k>
+      '&c': <&c>
+      '&a': <&a>
+      '&7': <&7>
+      '&8': <&8>
+      '&l': <&l>
+      '&r': <&r>
+      '&o': <&o>
+      '&m': <&m>
+    allowed_formatters_censore:
+      'негр': ☻
+      'нигер': ☻
+      'Heгр': ☻
+      'Hегр': ☻
+      'Heгp': ☻
+      'Hегp': ☻
+      'niger': ☻
+      'negr': ☻
+      'nеgr': ☻
+      'пеgr': ☻
+      'пegr': ☻
+      'н3гр': ☻
+      'н3гp': ☻
+      'тпс': см<&sp>у<&sp>меня<&sp>в<&sp>жопе
+      ' tps': <&sp>см<&sp>у<&sp>меня<&sp>в<&sp>жопе
+      'тпc': см<&sp>у<&sp>меня<&sp>в<&sp>жопе
+      'ТПС': см<&sp>у<&sp>меня<&sp>в<&sp>жопе
+      'ТПC': см<&sp>у<&sp>меня<&sp>в<&sp>жопе
+      'тэпээс': см<&sp>у<&sp>меня<&sp>в<&sp>жопе
+    playername_hover_text:
+      - <&color[#dad7cd]>Нажмите для отправки<&color[#ffa630]> личного сообщения
+      - <empty>
+      - <empty>
+      - <&color[#adb5bd]>Наиграно:<&sp><placeholder[statistic_hours_played].player[<player>]> ч.
+    format:
+      message_colors:
+        local: <&color[#adb5bd]>
+        whisper: <&color[#646881]>
+        global: <&color[#FBFBFB]>
+        police: <&color[#90e0ef]>
+      placeholders:
+        playername: <[badgePrefix]||<empty>><element[<[dimensionPrefix]||<empty>><player.name>].on_hover[<script[chatSettings].data_key[data].get[playername_hover_text].separated_by[<n>].parsed>].on_click[/msg<&sp><player.name>].type[SUGGEST_COMMAND]>
+        message: <[dimensionPrefix]||<empty>><[innerMessages].get[<[recipient].name>].on_hover[<&color[#adb5bd]>Отправлено в <util.time_now.format[HH:mm]>]>
+        lp_prefix: <placeholder[luckperms_prefix].player[<player>]>
+        color: <script[chatSettings].data_key[data].get[format].get[message_colors].get[<[range]>].parsed>
+      data:
+        local: <&color[#adb5bd]><&l>| <&color[#edf2f4]>$playername<&color[#dad7cd]> » $message
+        whisper: <&color[#646881]>| <&color[#edf2f4]>$playername<&color[#dad7cd]> » $message
+        global: <&color[#34FB7E]><&l>| <&color[#edf2f4]>$playername<&color[#dad7cd]> » $message
+        police: <&color[#90e0ef]>| <&color[#edf2f4]>$playername<&color[#dad7cd]> » $message
+    placeholders:
+      prefix: <&chr[5e]>
+      data:
+        item: <&color[#95D9DA]><proc[chatPlaceholder].context[item|<player.item_in_hand||null>]||^item>
+        loc: <&a><&lb><player.location.block.xyz.replace_text[,].with[,<&sp>]><&rb>
+    stop_signs:
+      spam:
+        condition: <element[<player.flag[lastMessage]||<empty>>].equals[<[message]>]>
+        prime_bypass: true
+        message: <&c>Не спамь!
+      caps:
+        condition: <element[<proc[capsPercent].context[<[message]>]||0>].is_more_than[0.5]||false>
+        prime_bypass: true
+        message: <&c>Не капси!
+
+chatHandler:
+  debug: false
+  type: world
+  events:
+    on player chats bukkit_priority:HIGHEST:
+
+      # - foreach <player.flag[bank.chatHooks].keys||<list>>:
+      #   - define hook <player.flag[bank.chatHooks.<[value]>]||null>
+      #   - if <[hook].get[enters]||true>:
+      #     - flag <player> bank.chatHooks.<[value]>.value:<context.message> expire:30s
+      #     - flag <player> bank.chatHooks.<[value]>.enters:!
+      #     - determine cancelled
+
+      - determine passively cancelled
+      - if <player.has_flag[chatCd]||false> && <player.has_permission[dmc.prime].not||true>:
+      #- if <player.has_flag[chatCd]||false>:
+        - narrate '<&c>Не спамь ну'
+        - stop
+      - choose <context.message.split[].first||null>:
+        - case !:
+          - define range global
+          - define message <context.message.substring[2].trim>
+          - flag server global
+          - flag server local:!
+          - flag server racia:!
+        - case *:
+          - if <player.in_group[police]>:
+            - define range police
+            - define message <context.message.substring[2].trim>
+            - flag server global:!
+            - flag server local:!
+            - flag server racia
+          - else:
+            - define range local
+            - define message <context.message.trim>
+            - flag server global:!
+            - flag server local
+            - flag server racia:!
+        - case ~:
+            - define range whisper
+            - define message <context.message.substring[2].trim>
+            - flag server global:!
+            - flag server whisper
+            - flag server racia:!
+            - flag server local:!
+        - default:
+          - define range local
+          - define message <context.message.trim>
+          - flag server global:!
+          - flag server local
+          - flag server racia:!
+      - define chatSettings <script[chatSettings].data_key[data]>
+      - foreach <[chatSettings].get[stop_signs]> key:sign:
+        - define signInfo <[value]>
+        - if <[signInfo].get[condition].parsed> && <player.has_permission[dmc.prime].not.or[<[signInfo].get[prime_bypass].not||true>]>:
+          - narrate <[signInfo].get[message].parsed>
+          - stop
+      - define badgePrefix <empty>
+      - foreach <script[badgeSettings].data_key[data]> key:badge:
+        - if <player.in_group[<[value].get[group]>]||false>:
+          - define badgePrefix <[badgePrefix]><proc[hoverableBadge].context[<[badge]>]><&sp>
+      - define dimensionPrefix <empty>
+      - foreach <script[dimensionSettings].data_key[data]> key:dimension:
+        - if <player.location.world.name> == <[value].get[world]||false>:
+          - define dimensionPrefix <[dimensionPrefix]><proc[hoverabledimension].context[<[dimension]>]>
+      - define matrixPrefix <empty>
+      - foreach <script[matrixSettings].data_key[data]> key:matrix:
+        - if <player.location.world.name> == <[value].get[world]||false>:
+          - define matrixPrefix <[matrixPrefix]><proc[hoverablematrix].context[<[matrix]>]>
+      - define innerMessage <script[chatSettings].data_key[data].get[format].get[message_colors].get[<[range]>].parsed><[message]>
+      - define chatBubbleMessage <[innerMessage].strip_color>
+      - define placeholderPrefix <[chatSettings].get[placeholders].get[prefix].parsed>
+      - if <player.has_permission[dmc.prime]> && <[range]> != local:
+        - foreach <[chatSettings].get[allowed_formatters].keys||<list>> as:formatter:
+          - define value <[chatSettings].get[allowed_formatters].get[<[formatter]>]>
+          - define innerMessage <[innerMessage].replace_text[<[formatter]>].with[<[value].parsed>]>
+      - foreach <[chatSettings].get[allowed_formatters_censore].keys||<list>> as:formatter:
+        - define value <[chatSettings].get[allowed_formatters_censore].get[<[formatter]>]>
+        - define innerMessage <[innerMessage].replace_text[<[formatter]>].with[<[value].parsed>]>
+      - foreach <[chatSettings].get[placeholders].get[data]> key:placeholder:
+        - define placeholderInfo <[value]>
+        - foreach <[innerMessage].split[].find_all[<[placeholderPrefix]>]||<list>> as:atpos:
+          - define lc:!
+          - if <[innerMessage].substring[<[atpos].add[1]>].advanced_matches[<[placeholder]>*]>:
+            - define beforeIndex <[atpos]>
+            - define lc <[innerMessage].substring[1,<[beforeIndex]>].last_color>
+            #- narrate <[innerMessage].substring[1,<[beforeIndex]>]>
+            - foreach next
+        - if <[lc]||null> != null:
+          - define innerMessage <[innerMessage].replace_text[<[placeholderPrefix]><[placeholder]>].with[<[placeholderInfo].parsed><&r><[lc]>]>
+      - if <[range]> == global:
+        - foreach <util.list_numbers_to[<[innerMessage].split[].size>]> as:atpos:
+          - foreach <server.online_players.parse[name]> as:checkName:
+            - if <[innerMessage].substring[<[atpos]>].advanced_matches[<[checkName]>*]||false>:
+              - define pingedPlayer <[checkName]>
+              - foreach stop
+          - if <[innerMessage].substring[<[atpos].add[1]>].advanced_matches[everyone*]> && <player.has_permission[dmc.prime]||false>:
+            - define pinged.everyone true
+            - foreach stop
+          - if <[pingedPlayer]||null> != null:
+            - define pinged.players:->:<[pingedPlayer]>
+      - choose <[range]>:
+        - case local:
+          - define hearList <player.location.find_players_within[100].exclude[<server.online_players.filter[flag[chatsetting.local].equals[off]]>].include[<player>]>
+        - case whisper:
+          - define hearList <player.location.find_players_within[10].exclude[<server.online_players.filter[flag[chatsetting.local].equals[off]]>].include[<player>]>
+        - case global:
+          - define hearList <server.online_players.exclude[<server.online_players.filter[flag[chatsetting.global].equals[off]]>].include[<player>]>
+        - case police:
+          - define hearList <server.online_players.filter[in_group[police]]>
+          - playsound <server.online_players.filter[in_group[police]]> sound:ui_button_click volume:0.3 pitch:1.5
+        - default:
+          - define hearList <list>
+      - if <[pinged].get[everyone]||false>:
+        - define pinged.players:<list>
+      - else:
+        - define pinged.players <[pinged].get[players].deduplicate||<list>>
+        - foreach <[pinged].get[players]||<list>> as:pingedPlayer:
+          - define pingedPlayerInstance <server.match_player[<[pingedPlayer]>]||null>
+          - if <[pingedPlayerInstance]> != null:
+            - if <[pingedPlayerInstance].name> != <[pingedPlayer]>:
+              - define pingedPlayerInstance:!
+          - if <[pingedPlayerInstance]> != null && <[pingedPlayerInstance].flag[chatsetting.pings].equals[on]||true>:
+            - playsound sound:block_note_block_bell <[pingedPlayerInstance]>
+            - toast targets:<[pingedPlayerInstance]> "<&6><player.name><&b> упомянул вас в чате!" frame:goal icon:feather
+            - define pingedPlayerInstances:->:<[pingedPlayerInstance]>
+          - else:
+            - define pinged.players:<-:<[pingedPlayer]>
+      - define pingedPlayerInstances <[pingedPlayerInstances].filter[flag[chatsetting.pings].equals[on]||true]||<list>>
+      - define unpingablePlayers <server.online_players.filter[flag[chatsetting.pings].equals[off]]||<list>>
+      - foreach <server.online_players> as:recipient:
+        - if <[unpingablePlayers].contains[<[recipient]>]||false>:
+          - define innerMessages.<[recipient].name> <[innerMessage]>
+        - else if <[pinged].get[everyone].not||true>:
+          - if <[pingedPlayerInstances].contains[<[recipient]>]>:
+            - define innerMessages.<[recipient].name> <[innerMessage]>
+            - define beforeIndex 1
+            - foreach <util.list_numbers_to[<[innerMessage].split[].size>]||<list>> as:atpos:
+              - if <[innerMessage].substring[<[atpos]>].advanced_matches[<[recipient].name>*]>:
+                - define beforeIndex <[atpos].add[<[recipient].name.split[].size>]>
+                - foreach stop
+            - define lc <[innerMessage].substring[1,<[beforeIndex]>].last_color>
+            - define innerMessages.<[recipient].name> <[innerMessage].replace_text[<[recipient].name>].with[<&r><&6><[recipient].name><&r><[lc]>]>
+        - else:
+          - define beforeIndex 1
+          - define innerMessages.<[recipient].name> <[innerMessage]>
+          - foreach <[innerMessage].split[].find_all[@]||<list>> as:atpos:
+            - if <[innerMessage].substring[<[atpos].add[1]>].advanced_matches[everyone*]>:
+              - define beforeIndex <[atpos].add[<element[everyone].split[].size>]>
+              - foreach stop
+          - define lc <[innerMessage].substring[1,<[beforeIndex]>].last_color>
+          - define innerMessages.<[recipient].name> <[innerMessage].replace_text[@everyone].with[<&r><&7>@everyone<&r><[lc]>]>
+          - if <[recipient].flag[chatsetting.everyone].equals[on]||true>:
+            - toast targets:<[recipient]> "<&6><player.name><&b> упомянул всех в чате!" frame:goal icon:feather
+            - playsound sound:block_note_block_bell <[recipient]>
+      - if <[range]> == local:
+        - flag <player> chatBubbleQueue:<player.flag[chatBubbleQueue].include[<proc[splitLinesBySpaces].context[<[chatBubbleMessage]>]>]||<proc[splitLinesBySpaces].context[<[chatBubbleMessage]>]>>
+        - if <util.queues.parse[id].contains[chatBubble_<player.name>].not> && <player.is_op.not>:
+          - run chatBubbletask player:<player> id:chatBubble_<player.name>
+          #- playsound at:<player.location> sound:entity_chicken_egg volume:1
+      - flag <player> chatCd expire:1s
+      - foreach <server.online_players> as:recipient:
+        - if <[hearList].contains[<[recipient]>].not||true>:
+          - foreach next
+        - if <[recipient].flag[ignorelist].contains[<player.name>]||false>:
+          - foreach next
+        # - if <[recipient].flag[chatsetting.global].equals[off]||on> && <[range]> == global:
+        #   - foreach next
+        # - if <[recipient].flag[chatsetting.global].equals[off]||on> && <[range]> == local:
+        #   - foreach next
+        - if <[innerMessages].get[<[recipient].name>]||null> == null:
+          - define innerMessages.<[recipient].name> <[innerMessage]>
+        - define formattedText <[chatSettings].get[format].get[data].get[<[range]>].parsed>
+        - foreach <[chatSettings].get[format].get[placeholders]> key:placeholder:
+          - define placeholderInfo <[value]>
+          - define formattedText <[formattedText].replace_text[$<[placeholder]>].with[<[placeholderInfo].parsed>]>
+        - narrate <[formattedText]> targets:<[recipient]>
+      - announce to_console <[formattedText]>
+
+      - if <[range]> == global:
+
+        - define list <list[X-Steve|X-Alex|X-Ari|X-Efe|X-Kai|X-Makena|X-Noor|X-Sunny|X-Zuri]>
+        - ~webget https://api.mojang.com/users/profiles/minecraft/  <player.name> save:result
+        - define id <util.parse_yaml[<entry[result].result>].get[id]||<[list].random>>
+
+        - define avatar_url <element[https://cdn.discordapp.com/attachments/1008791538337333399/1097228181980860446/premium22.png  ]>
+        - define title <player.name>
+        - define thumbnail https://visage.surgeplay.com/bust/512/  <[id]>?y=-40
+        - define username <player.name>
+        - define content <context.message.after[!].replace[@].with[].replace_text[тпс].with[см у меня в жопе].replace_text[tps].with[см у меня в жопе].replace_text[тпc].with[см у меня в жопе]>
+        - define description <[formattedText].replace[@].with[]>
+        - run webhookTask2 def.player:<player.name> def.image_size:bust def.content:<[content]> def.avatar_url:<[avatar_url]> def.username:<[username]> def.title:<[title]> def.thumbnail:<[thumbnail]> def.description:<[description]> def.color:#7CDF64
+
+
+      #- if <[pinged].get[everyone].not||true>:
+      #  - narrate <[formattedText]> targets:<[hearList].exclude[<[pingedPlayerInstances]||<list>>]>
+      #  - foreach <[pingedPlayerInstances]||<list>> as:pingedPlayerInstance:
+      #    - foreach <util.list_numbers_to[<[formattedText].split[].size>]||<list>> as:atpos:
+      #      - if <[formattedText].substring[<[atpos].add[1]>].advanced_matches[<[pingedPlayerInstance].name>*]>:
+      #        - define beforeIndex <[atpos].add[<[pingedPlayerInstance].name.split[].size>]>
+      #        - foreach stop
+      #    - define lc <[formattedText].substring[1,<[beforeIndex]>].last_color>
+      #    - narrate <[formattedText].replace_text[<[pingedPlayerInstance].name>].with[<&r><&6><[pingedPlayerInstance].name><[lc]>]> targets:<[pingedPlayerInstance]>
+      #- else:
+      #  - define unpingablePlayers <server.online_players.filter[flag[pingus].not]||<list>>
+      #  - foreach <[formattedText].split[].find_all[@]||<list>> as:atpos:
+      #    - if <[formattedText].substring[<[atpos].add[1]>].advanced_matches[everyone*]>:
+      #      - define beforeIndex <[atpos].add[<element[everyone].split[].size>]>
+      #      - foreach stop
+      #  - define lc <[formattedText].substring[1,<[beforeIndex]>].last_color>
+      #  - narrate <[formattedText].replace_text[@everyone].with[<&r><&7>@everyone<[lc]>]> targets:<[hearList].exclude[<[unpingablePlayers]>]>
+      #  - toast targets:<[hearList].exclude[<[unpingablePlayers]>]> "<&6><player.name><&b> упомянул всех в чате!" frame:goal icon:feather
+      #  - playsound sound:block_note_block_bell <[hearList].exclude[<[unpingablePlayers]>]>
+      #  - narrate <[formattedText]> targets:<[unpingablePlayers]>
+
+webhookTask2:
+    type: task
+    definitions: avatar_url|username|title|thumbnail|description|color|content|player|image_size
+    script:
+    - define list <list[X-Steve|X-Alex|X-Ari|X-Efe|X-Kai|X-Makena|X-Noor|X-Sunny|X-Zuri]>
+    - ~webget https://api.mojang.com/users/profiles/minecraft/  <[player]> save:result
+    - define id <util.parse_yaml[<entry[result].result>].get[id]||<[list].random>>
+
+    - define thumbnail https://visage.surgeplay.com/  <[image_size]>/512/<[id]>?y=-40
+    - definemap data:
+        avatar_url: <[thumbnail]>
+        username: <[username]>
+        content: <[content]||<empty>>
+    - definemap embed_data:
+        title: <[title]>
+        description: <[description]>
+        color: <color[<[color]>].rgb_integer>
+        thumbnail:
+            url: <[thumbnail]>
+    - define data <[data]>
+    - ~webget <secret[bebra]> headers:<map[Content-Type=application/json;User-Agent=angw97]> data:<[data].to_json>
+
+
+chatPlaceholder:
+  debug: false
+  type: procedure
+  definitions: type|value
+  script:
+    - choose <[type]||null>:
+      - case item:
+        - define item <[value]>
+        - if <[item].inventory_contents.parse[material.name.equals[player_head]||false].find[true]||-1> != -1:
+          - narrate playerhead
+          - stop
+        - define rawText <&lb><[item].book_title||<proc[formattedSkullName].context[<[item]>]||<[item].display||<[item].material.translated_name||null>>>><&rb>
+        - if <[rawText]> == null:
+          - stop
+        - define result <[rawtext].on_hover[<[item]>].type[SHOW_ITEM]>
+        - determine <[result]>
+
+capsPercent:
+  debug: false
+  type: procedure
+  definitions: text
+  script:
+    - define capsNumber 0
+    - foreach <[text].to_list>:
+      - if <[value].is_uppercase>:
+        - define capsNumber:++
+    - determine <[capsNumber].div[<[text].to_list.size>]||0>
+
+formattedSkullName:
+  debug: false
+  type: procedure
+  definitions: item
+  script:
+    - define nickname <[item].skull_skin.as[list].get[3]||null>
+    - if <[nickname]> == null:
+      - stop
+    - determine Голова<&sp><[nickname]>
+
+#togglenotificationsCmd:
+#  type: command
+#  name: togglenotifications
+#  usage: /togglenotifications
+#  description: Toggle notifications
+#  script:
+#    - flag <player> pingus:<player.flag[pingus].not||false>
+#    - if <player.flag[pingus]>:
+#      - narrate '<&a>Пинги включены!'
+#    - else:
+#      - narrate '<&c>Пинги отключены!'
+
+tryCmd:
+  type: command
+  name: try
+  usage: /try
+  description: try
+  script:
+    - ratelimit <player> 10t
+    - define text <context.args.get[1].to[<context.args.size>].separated_by[<&sp>]||null>
+    - definemap texts:
+        true: <&a>Удачно
+        false: <&c>Неудачно
+    - if <[text]> != null:
+      - define outcome <util.random_boolean>
+      - narrate '<&d>* <player.name> <[text]> <&f>| <[texts].get[<[outcome]>]>' targets:<player.location.find_players_within[100]>
+    - else:
+      - narrate "<&f>[<&c>!<&f>]<&c> Используй: /try [действие]" targets:<player>
+
+meCmd:
+  type: command
+  name: me
+  usage: /me
+  description: me
+  script:
+    - ratelimit <player> 10t
+    - define text <context.args.get[1].to[<context.args.size>].separated_by[<&sp>]||null>
+    - if <[text]> != null:
+      - define text <[text].replace_text[^item].with[<proc[chatPlaceholder].context[item|<player.item_in_hand||null>]||^item>].replace_text[^loc].with[<&a><&lb><player.location.block.xyz.replace_text[,].with[,<&sp>]><&rb>]>
+      - narrate '<&d>* <player.name> <[text]>' targets:<player.location.find_players_within[100]>
+    - else:
+      - narrate "<&f>[<&c>!<&f>]<&c> Используй: /me [действие от первого лица]" targets:<player>
+
+gmeCmd:
+  type: command
+  name: gme
+  usage: /gme
+  description: gme
+  script:
+    - ratelimit <player> 10t
+    - define text <context.args.get[1].to[<context.args.size>].separated_by[<&sp>]||null>
+    - if <[text]> != null:
+      - define text <[text].replace_text[^item].with[<proc[chatPlaceholder].context[item|<player.item_in_hand||null>]||^item>].replace_text[^loc].with[<&a><&lb><player.location.block.xyz.replace_text[,].with[,<&sp>]><&rb>]>
+      - narrate '<&color[#34FB7E]><&l>| <&d>* <player.name> <[text]>' targets:<server.online_players>
+    - else:
+      - narrate "<&f>[<&c>!<&f>]<&c> Используй: /me [действие от первого лица]" targets:<player>
+
+doCmd:
+  type: command
+  name: do
+  usage: /do
+  description: do
+  script:
+    - ratelimit <player> 10t
+    - define text <context.args.get[1].to[<context.args.size>].separated_by[<&sp>]||null>
+    - if <[text]> != null:
+      - define text <[text].replace_text[^item].with[<proc[chatPlaceholder].context[item|<player.item_in_hand||null>]||^item>].replace_text[^loc].with[<&a><&lb><player.location.block.xyz.replace_text[,].with[,<&sp>]><&rb>]>
+      - narrate '<&d>* <[text]> (<player.name>)' targets:<player.location.find_players_within[100]>
+    - else:
+      - narrate "<&f>[<&c>!<&f>]<&c> Используй: /do [действие от третьего лица]" targets:<player>
+
+rollCmd:
+  type: command
+  name: roll
+  usage: /roll
+  description: roll
+  tab completions:
+    1: 1|2|3
+  script:
+    - ratelimit <player> 10t
+    - define count <context.args.get[1]||1>
+    - if <[count].round||null> == null || <[count]> <= 0 || <[count]> >= 4:
+      - narrate '<&f>[<&c>!<&f>]<&c> Количество костей должно быть от 1 до 3!' targets:<player>
+      - stop
+    - define dice <list[⚀|⚁|⚂|⚃|⚄|⚅]>
+    - repeat <[count]>:
+      - define results:->:<util.random.int[1].to[6]>
+    - if <[results].size> == 1:
+      - define formattedAmount кость
+    - else:
+      - define formattedAmount '<[count]> кости'
+    - define formattedResults <empty>
+    - foreach <[results]> as:result:
+      - define formattedResults <[formattedResults]><[dice].get[<[result]>]><&sp>
+    - narrate '<&d>* <player.name> подбросил <[formattedAmount]> с результатом <&7>⏵ <&f><[formattedResults]>' targets:<player.location.find_players_within[100]>
+
+hoverabledimension:
+  type: procedure
+  debug: false
+  definitions: type
+  script:
+    - define data <script[dimensionSettings].data_key[data].deep_get[<[type]>]>
+    - define text <[data].get[color].parsed>
+    - determine <[text]>
+
+hoverablematrix:
+  type: procedure
+  debug: false
+  definitions: type
+  script:
+    - define data <script[matrixSettings].data_key[data].deep_get[<[type]>]>
+    - define text <[data].get[color].parsed>
+    - determine <[text]>
+
+dimensionSettings:
+  type: data
+  debug: false
+  data:
+    nether:
+      world: world_nether
+      color: <&r>
+    end:
+      world: world_the_end
+      color: <&r>
+    dream:
+      world: dream
+      color: <&k>
+
+matrixSettings:
+  type: data
+  debug: false
+  data:
+    dream:
+      world: dream
+      color: <&k>
+
+hoverableBadge:
+  type: procedure
+  debug: false
+  definitions: type
+  script:
+    - define data <script[badgeSettings].data_key[data].deep_get[<[type]>]>
+    - define lore <[data].get[name].parsed>
+    - define text <[data].get[symbol].parsed>
+    - determine <[text].on_hover[<[lore]>]>
+
+badgeSettings:
+  type: data
+  debug: false
+  data:
+    vicep:
+      group: vicep
+      symbol: <&color[#FF8042]>⭐
+      name: <&color[#FF8042]>Админ<n><n><&7>Всемогущий. Может вас забанить, выписать штраф, замутить, откатить инвентарь или территорию и все что подвластно только высшим силам!
+    moderator:
+      group: moderator
+      symbol: <&color[#FFB656]>⭐
+      name: <&color[#FFB656]>Модератор<n><n><&7>Может вас забанить, выписать штраф, замутить, откатить инвентарь или территорию.
+    helper:
+      group: helper
+      symbol: <&color[#AEFD83]>⭐
+      name: <&color[#AEFD83]>Хелпер<n><n><&7>Может рассматривать заявки и репорты
+    president:
+      group: president
+      symbol: <&color[#569dff]>⛨
+      name: <&color[#569dff]>Президент<n><n><&7>Ничего не делает
+    guard:
+      group: guard
+      symbol: <&color[#00F5FD]>🗡
+      name: <&color[#00F5FD]>Гвардия<n><n><&7>Принимает вызовы /911, имеет доступ к /co near, может выписать штраф
+    afk:
+      group: afk
+      symbol: <&7>⌛
+      name: <&7>АФК<n><n><&7>Этот человек в АФК!
+    sub+:
+      group: sub+
+      symbol: <&color[#fbc522]>🔥
+      name: <&color[#fbc522]>PRIME<n><n><&7>Чат без ограничений, Форматирование чата, Пинги @everyone, Редактирование названия и лора любого предмета, уникальные шлепки, больше в /prime
+    judge:
+      group: judge
+      symbol: <&color[#dff9ff]>✎
+      name: <&color[#dff9ff]>Судья<n><n><&7>Проводит суды, имеет доступ к базе данных штрафов
+    builder:
+      group: builder
+      symbol: <&color[#DCC4FF]>🪓
+      name: <&color[#DCC4FF]>Министерство Инфраструктуры<n><n><&7>Отвечает за какую-либо инфраструктуру и постройку на сервере
+    culture:
+      group: culture
+      symbol: <&color[]>❖
+      name: <&color[]>Министерство Культуры<n><n><&7>Отвечает за культурную часть страны: ивенты, арты и сюжет
+    banker:
+      group: banker
+      symbol: <&a>$
+      name: <&a>Министерство Экономики<n><n><&7>Имеет доступ к казне банка и страны, собирает налоги и поддерживает стабильность экономики. Может открыть вам счет и обслужить в банке
+    cheb:
+      group: cheboksar
+      symbol: <&c>☠
+      name: <&c>Чебоксар<n><n><&7>Идиот обыкновенный. Имеет низший социальный рейтинг что позволяет причинять ему вред без причины и где угодно (в рамках разумного)
+    nenicadi:
+      group: nenicadi
+      symbol: <&color[#0097D8]>✿
+      name: <&color[#0097D8]>Работник месяца<n><n><&7>Написал лучший sex_bomba скрипт.
+    streaming:
+      group: streaming
+      symbol: <&c>⏺
+      name: <&c>Стримит<n><n><&7>Проводит прямой эфир.
