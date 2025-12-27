@@ -1,0 +1,700 @@
+# Comprehensive Chat Configuration
+# Integrating functionality from EssentialsX, VentureChat, ChatFeelings, Chatty, ChatControl/ChatControl Pro, 
+# DeluxeChat, CMI, ChatEx, fcChat, HayaMessage, rChat, NightChatRestricter, EmojiChatReplacer, 
+# XKiBlockMessages, JustRPChat, Filter, un-Restart, WolfyCMDSelection, PromisedChat, 
+# XKiMessages, FlectoneChat/FlectonePulse, rmAnnouncer, Socialismus, DevVote, 
+# StrictBroadCast, KrutikovSCBungee, DevFilter, Herochat Pro, ChatHelper, 
+# WelcomeServer, Proxychat, newChat, CarbonChat, sBroadcast
+
+# Chat formatting settings
+chat-format:
+  global-prefix: "&7[&fГлобальный&7] "
+  police-prefix: "&7[&cПолиция&7] "
+  whisper-prefix: "&7[&eШепот&7] "
+  local-prefix: "&7[&aЛокальный&7] "
+  staff-prefix: "&7[&cStaff&7] "
+  afk-suffix: " &7(AFk)"
+  # New prefixes for additional chat types
+  admin-prefix: "&7[&4Админ&7] "
+  help-prefix: "&7[&bПомощь&7] "
+  trade-prefix: "&7[&eТорговля&7] "
+  town-prefix: "&7[&6Город&7] "
+  party-prefix: "&7[&dГруппа&7] "
+
+# Message settings
+messages:
+  join-message: "&a[+] &f%player%"
+  quit-message: "&c[-] &f%player%"
+  afk-toggle: "&e%player% теперь в AFK"
+  afk-leave: "&e%player% возвращается из AFK"
+  afk-join: "&e%player% возвращается из AFK"
+  afk-quit: "&e%player% уходит в AFK"
+  muted-message: "&cВы не можете писать в чат, пока вы в муте!"
+  gagged-message: "&cВы заглушены и не можете писать в чат!"
+  # New messages for additional features
+  new-player-join: "&6Новичок &e%player% &6присоединился к серверу!"
+  welcome-message: "&aДобро пожаловать на сервер, %player%!"
+  player-head-message: "&fСообщение над головой игрока: %message%"
+  chat-restricted: "&cНовичкам запрещено писать в чат!"
+  command-restricted: "&cНовичкам запрещено использовать эту команду!"
+  vote-message: "&e%player% проголосовал за нас! Спасибо!"
+  announcement: "&6[ОБЪЯВЛЕНИЕ] &f%message%"
+  restart-warning: "&cСервер перезагрузится через &e%time% &cсекунд!"
+
+# Filter settings
+filter:
+  enabled: true
+  # Basic banned words
+  banned-words:
+    - "badword1"
+    - "badword2"
+    - "spam"
+    # Additional spam words
+    - "buy"
+    - "sell"
+    - "free"
+    - "click here"
+    - "website"
+    - "discord.gg"
+    - "vk.com"
+    - "youtube.com"
+  # AI-based toxicity detection settings
+  ai-filter:
+    enabled: true
+    # Russian toxicity classifier settings
+    model: "russian_toxicity_classifier"
+    sensitivity: 0.7
+    auto-block: true
+    auto-warn: false
+    auto-kick: false
+    auto-ban: false
+  replacement: "***"
+  # Advanced filtering
+  advanced-filter:
+    spam-detection:
+      enabled: true
+      max-messages-per-second: 3
+      max-similar-messages: 2
+      time-window: 5
+    caps-detection:
+      enabled: true
+      threshold: 0.6
+      max-caps-percentage: 0.5
+    duplicate-detection:
+      enabled: true
+      max-duplicates: 2
+      time-window: 10
+    emoji-detection:
+      enabled: true
+      max-emojis: 5
+      block-spam-emojis: true
+
+# Auto-caps protection
+caps-protection:
+  enabled: true
+  threshold: 0.6  # 60% of letters in caps
+
+# Chat logging
+logging:
+  enabled: true
+  max-entries: 1000
+  max-player-entries: 100
+  log-private-messages: true
+  log-staff-chat: true
+  log-commands: true
+  log-violations: true
+
+# Discord integration settings (if using DiscordSRV)
+discord:
+  enabled: false
+  webhook-url: ""
+  chat-bridge: true
+  format: "<%player%> %message%"
+
+# Default player settings
+default-settings:
+  show-local-chat: true
+  show-global-chat: true
+  show-whisper-chat: true
+  show-police-chat: true
+  show-join-leave: true
+  show-private-messages: true
+  receive-mention-pings: true
+  receive-everyone-pings: true
+  show-chat-bubbles: false
+  enable-caps-protection: true
+  # Additional default settings
+  show-staff-chat: false
+  show-admin-chat: false
+  show-trade-chat: true
+  show-town-chat: true
+  show-party-chat: true
+  receive-announcements: true
+  receive-auto-messages: true
+
+# Command settings
+commands:
+  nick:
+    enabled: true
+    max-length: 16
+    allowed-characters: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_ "
+  glow:
+    enabled: true
+  emote:
+    enabled: true
+  whisper:
+    enabled: true
+    range: 3
+  shout:
+    enabled: true
+    range: 200
+  # New command settings
+  try:
+    enabled: true
+    range: 100
+  do:
+    enabled: true
+    range: 100
+  me:
+    enabled: true
+    range: 100
+  vote:
+    enabled: true
+    cooldown: 3600
+  ignore:
+    enabled: true
+    max-ignored: 20
+  pm:
+    enabled: true
+    cooldown: 5
+  r:
+    enabled: true
+    cooldown: 3
+
+# Emoji settings
+emoji:
+  enabled: true
+  replacements:
+    ":)": "😊"
+    ":(": "😢"
+    ":D": "😃"
+    ";)": "😉"
+    ":P": "😛"
+    ":O": "😮"
+    "<3": "❤"
+    ":heart": "❤"
+    ":star": "⭐"
+    ":fire": "🔥"
+    ":thumbsup": "👍"
+    ":thumbsdown": "👎"
+    ":ok": "👌"
+    ":wave": "👋"
+    ":cry": "😭"
+    ":angry": "😠"
+    ":cool": "😎"
+    ":sleep": "😴"
+    ":sick": "🤒"
+    ":gift": "🎁"
+    ":cake": "🎂"
+    ":pizza": "🍕"
+    ":coffee": "☕"
+    ":beer": "🍺"
+    ":car": "🚗"
+    ":house": "🏠"
+    ":money": "💰"
+    ":trophy": "🏆"
+    ":muscle": "💪"
+    ":sun": "☀"
+    ":moon": "🌙"
+    ":rain": "🌧"
+    ":snow": "❄"
+    ":tree": "🌳"
+    ":flower": "🌸"
+    ":cat": "🐱"
+    ":dog": "🐶"
+    ":bird": "🐦"
+    ":fish": "🐟"
+    ":bug": "🐛"
+    ":robot": "🤖"
+    ":alien": "👽"
+    ":ghost": "👻"
+    ":skull": "💀"
+    ":bomb": "💣"
+    ":gun": "🔫"
+    ":shield": "🛡"
+    ":sword": "⚔"
+    ":key": "🔑"
+    ":lock": "🔒"
+    ":unlock": "🔓"
+    ":bell": "🔔"
+    ":mute": "🔇"
+    ":loud": "🔊"
+    ":music": "🎵"
+    ":video": "🎬"
+    ":camera": "📷"
+    ":phone": "📱"
+    ":computer": "💻"
+    ":tv": "📺"
+    ":lightbulb": "💡"
+    ":clock": "⏰"
+    ":calendar": "📅"
+    ":book": "📖"
+    ":pencil": "✏"
+    ":paperclip": "📎"
+    ":scissors": "✂"
+    ":trash": "🗑"
+    ":recycle": "♻"
+    ":heart": "❤"
+    ":broken_heart": "💔"
+    ":kiss": "💋"
+    ":ring": "💍"
+    ":diamond": "💎"
+    ":guitar": "🎸"
+    ":soccer": "⚽"
+    ":basketball": "🏀"
+    ":football": "🏈"
+    ":tennis": "🎾"
+    ":swimmer": "🏊"
+    ":runner": "🏃"
+    ":dancer": "💃"
+    ":clap": "👏"
+    ":pray": "🙏"
+    ":peace": "✌"
+    ":fist": "✊"
+    ":hand": "✋"
+    ":point_up": "☝"
+    ":point_down": "👇"
+    ":point_left": "👈"
+    ":point_right": "👉"
+    ":raised_hands": "🙌"
+    ":shrug": "🤷"
+    ":thinking": "🤔"
+    ":yawning": "🥱"
+    ":mask": "😷"
+    ":glasses": "👓"
+    ":hat": "🎩"
+    ":crown": "👑"
+    ":helmet": "⛑"
+    ":umbrella": "☂"
+    ":rainbow": "🌈"
+    ":cloud": "☁"
+    ":star_and_crescent": "☪"
+    ":om": "🕉"
+    ":wheel_of_dharma": "☸"
+    ":star_of_david": "✡"
+    ":cross": "✝"
+    ":star": "⭐"
+    ":sparkles": "✨"
+    ":zap": "⚡"
+    ":boom": "💥"
+    ":comet": "☄"
+    ":snowflake": "❄"
+    ":snowman": "⛄"
+    ":cyclone": "🌀"
+    ":fog": "🌫"
+    ":wind_blowing_face": "🌬"
+    ":earth_africa": "🌍"
+    ":earth_americas": "🌎"
+    ":earth_asia": "🌏"
+    ":volcano": "🌋"
+    ":milky_way": "🌌"
+    ":partly_sunny": "⛅"
+    ":octocat": "🐱‍💻"
+
+# New player restrictions
+new-player-restrictions:
+  enabled: true
+  max-playtime-hours: 24
+  restricted-commands:
+    - "/msg"
+    - "/w"
+    - "/tell"
+    - "/r"
+    - "/reply"
+    - "/mail"
+    - "/broadcast"
+    - "/announce"
+    - "/say"
+    - "/me"
+    - "/do"
+    - "/try"
+    - "/vote"
+  restricted-channels:
+    - "global"
+    - "trade"
+    - "admin"
+    - "staff"
+  allowed-commands:
+    - "/help"
+    - "/rules"
+    - "/spawn"
+    - "/home"
+    - "/warp"
+    - "/kit"
+    - "/info"
+    - "/report"
+    - "/ignore"
+  message: "&cНовичкам запрещено использовать эту команду!"
+
+# Auto messages settings
+auto-messages:
+  enabled: true
+  interval: 300  # 5 minutes
+  messages:
+    - "&6Напоминаем ознакомиться с правилами сервера: /rules"
+    - "&aНе забывайте голосовать за нас! /vote"
+    - "&eПосетите наш сайт: example.com"
+    - "&cЗапрещена реклама и спам в чате!"
+    - "&6Поддержите наш сервер донатом: /donate"
+    - "&bПрисоединяйтесь к нашему Discord: discord.gg/example"
+    - "&aПомните, что читы запрещены на сервере!"
+    - "&eУ нас есть магазин доната: /shop"
+    - "&6Сообщайте о нарушителях с помощью /report"
+    - "&cБудьте вежливыми и уважайте других игроков!"
+
+# Chat bubbles (messages above player's head)
+chat-bubbles:
+  enabled: true
+  max-distance: 20
+  display-time: 5
+  format: "&f%player%: %message%"
+
+# Welcome messages
+welcome-messages:
+  enabled: true
+  join-message: "&aДобро пожаловать на сервер, &e%player%&a!"
+  quit-message: "&cПока, &e%player%&c, возвращайся скорее!"
+  first-join-message: "&6Добро пожаловать на сервер, &e%player%&6! Это твой первый визит!"
+  boss-bar:
+    enabled: true
+    message: "&6Добро пожаловать на &eНашСервер&6, &e%player%&6!"
+    color: "GREEN"
+    style: "SOLID"
+    duration: 10
+  title:
+    enabled: true
+    title: "&6Добро пожаловать!"
+    subtitle: "&e%player%&6, рады тебя видеть!"
+    fade-in: 10
+    stay: 70
+    fade-out: 20
+  action-bar:
+    enabled: true
+    message: "&aСпасибо за визит, &e%player%&a!"
+    duration: 5
+
+# Restart announcements
+restart:
+  enabled: true
+  scheduler:
+    # Automatic restarts
+    enabled: true
+    times:
+      - "04:00"  # 4 AM daily restart
+      - "16:00"  # 4 PM daily restart
+  warning-intervals:
+    - 3600  # 1 hour before
+    - 1800  # 30 minutes before
+    - 600   # 10 minutes before
+    - 300   # 5 minutes before
+    - 60    # 1 minute before
+    - 30    # 30 seconds before
+    - 10    # 10 seconds before
+  boss-bar:
+    enabled: true
+    message: "&cСервер перезагрузится через &e%time% &cсекунд!"
+    color: "RED"
+    style: "SOLID"
+  title:
+    enabled: true
+    title: "&cПЕРЕЗАГРУЗКА!"
+    subtitle: "&eСервер перезагрузится через &c%time% &eсекунд!"
+    fade-in: 10
+    stay: 70
+    fade-out: 20
+  action-bar:
+    enabled: true
+    message: "&cПерезагрузка через &e%time% &cсекунд!"
+  chat-message: "&c[ПЕРЕЗАГРУЗКА] &eСервер перезагрузится через &c%time% &eсекунд!"
+
+# Chat channels configuration
+channels:
+  global:
+    enabled: true
+    prefix: "!"
+    permission: "chat.global"
+    format: "&f[&aГлобальный&f] &7%prefix%&f%player%&7: %message%"
+    range: "global"
+  local:
+    enabled: true
+    prefix: ""
+    permission: "chat.local"
+    format: "&f[&eЛокальный&f] &7%prefix%&f%player%&7: %message%"
+    range: 100
+  staff:
+    enabled: true
+    prefix: "@"
+    permission: "chat.staff"
+    format: "&f[&cStaff&f] &c%player%&7: %message%"
+    range: "staff"
+  admin:
+    enabled: true
+    prefix: "#"
+    permission: "chat.admin"
+    format: "&f[&4Админ&f] &4%player%&7: %message%"
+    range: "admin"
+  trade:
+    enabled: true
+    prefix: "$"
+    permission: "chat.trade"
+    format: "&f[&6Торговля&f] &6%player%&7: %message%"
+    range: "global"
+  help:
+    enabled: true
+    prefix: "?"
+    permission: "chat.help"
+    format: "&f[&bПомощь&f] &b%player%&7: %message%"
+    range: "global"
+  party:
+    enabled: true
+    prefix: "!"
+    permission: "chat.party"
+    format: "&f[&dГруппа&f] &d%player%&7: %message%"
+    range: "party"
+  town:
+    enabled: true
+    prefix: "!"
+    permission: "chat.town"
+    format: "&f[&6Город&f] &6%player%&7: %message%"
+    range: "town"
+
+# Player ranks and permissions
+ranks:
+  default:
+    prefix: "&7"
+    suffix: ""
+    permissions:
+      - "chat.local"
+      - "chat.global"
+      - "chat.help"
+      - "chat.emote"
+      - "chat.color"
+      - "chat.nick"
+      - "chat.pm"
+      - "chat.ignore"
+  vip:
+    prefix: "&a[VIP]&r "
+    suffix: ""
+    permissions:
+      - "chat.local"
+      - "chat.global"
+      - "chat.help"
+      - "chat.trade"
+      - "chat.emote"
+      - "chat.color"
+      - "chat.nick"
+      - "chat.pm"
+      - "chat.ignore"
+      - "chat.formatter"
+  helper:
+    prefix: "&e[Хелпер]&r "
+    suffix: ""
+    permissions:
+      - "chat.local"
+      - "chat.global"
+      - "chat.help"
+      - "chat.trade"
+      - "chat.staff"
+      - "chat.emote"
+      - "chat.color"
+      - "chat.nick"
+      - "chat.pm"
+      - "chat.ignore"
+      - "chat.formatter"
+      - "chat.staffchat"
+  moderator:
+    prefix: "&c[Мод]&r "
+    suffix: ""
+    permissions:
+      - "chat.local"
+      - "chat.global"
+      - "chat.help"
+      - "chat.trade"
+      - "chat.staff"
+      - "chat.admin"
+      - "chat.emote"
+      - "chat.color"
+      - "chat.nick"
+      - "chat.pm"
+      - "chat.ignore"
+      - "chat.formatter"
+      - "chat.staffchat"
+      - "chat.moderation"
+  admin:
+    prefix: "&4[Админ]&r "
+    suffix: ""
+    permissions:
+      - "chat.*"
+      - "chat.formatter"
+      - "chat.staffchat"
+      - "chat.moderation"
+      - "chat.adminchat"
+
+# Chat moderation settings
+moderation:
+  mute:
+    enabled: true
+    default-duration: 300  # 5 minutes
+    max-duration: 86400   # 24 hours
+    reason-required: false
+  gag:
+    enabled: true
+    default-duration: 300
+    max-duration: 86400
+    reason-required: false
+  warn:
+    enabled: true
+    max-warnings: 3
+    auto-punish: true
+    auto-kick-threshold: 3
+    auto-ban-threshold: 5
+  filter:
+    strict-mode: false
+    notify-staff: true
+    log-violations: true
+
+# Announcements settings
+announcements:
+  enabled: true
+  types:
+    broadcast:
+      enabled: true
+      permission: "chat.announce"
+      format: "&6[ОБЪЯВЛЕНИЕ] &f%message%"
+    boss-bar:
+      enabled: true
+      permission: "chat.announce.bossbar"
+      format: "&6%message%"
+      color: "YELLOW"
+      style: "SOLID"
+    title:
+      enabled: true
+      permission: "chat.announce.title"
+      title: "%message%"
+      subtitle: "&7Серверное объявление"
+      fade-in: 10
+      stay: 70
+      fade-out: 20
+    action-bar:
+      enabled: true
+      permission: "chat.announce.actionbar"
+      format: "&6%message%"
+  scheduler:
+    enabled: true
+    announcements:
+      - message: "&eНапоминаем ознакомиться с правилами сервера: /rules"
+        interval: 900  # 15 minutes
+      - message: "&aНе забывайте голосовать за нас! /vote"
+        interval: 1800  # 30 minutes
+      - message: "&6Посетите наш сайт: example.com"
+        interval: 3600  # 1 hour
+
+# Player head messages (chat bubbles)
+player-head-messages:
+  enabled: true
+  max-distance: 20
+  display-time: 5
+  format: "&f%message%"
+  show-to-sender: true
+  show-to-others: true
+
+# Voting system
+voting:
+  enabled: true
+  sites:
+    - "https://example-vote-site.com"
+    - "https://another-vote-site.com"
+  rewards:
+    default:
+      - "money 100"
+      - "kit vote"
+  cooldown: 86400  # 24 hours
+  message: "&e%player% проголосовал и получил награду!"
+
+# Social features
+social:
+  pm:
+    enabled: true
+    format: "&7[&8%sender% &7-> &8%recipient%&7] &f%message%"
+    cooldown: 3
+  reply:
+    enabled: true
+    format: "&7[&8%recipient% &7<- &8%sender%&7] &f%message%"
+  ignore:
+    enabled: true
+    max-ignored: 20
+  socialspy:
+    enabled: true
+    permission: "chat.socialspy"
+
+# Performance settings
+performance:
+  message-cache-size: 1000
+  player-cache-size: 500
+  async-processing: true
+  optimize-chat: true
+
+# Compatibility settings
+compatibility:
+  # For plugins like PlaceholderAPI
+  placeholder-api:
+    enabled: true
+  # For permissions plugins
+  permissions:
+    enabled: true
+  # For economy plugins
+  economy:
+    enabled: true
+  # For Discord integration
+  discord-integration:
+    enabled: true
+  # For database integration
+  database:
+    enabled: true
+    type: "sqlite"
+    host: "localhost"
+    port: 3306
+    database: "minecraft"
+    username: "user"
+    password: "password"
+
+# Advanced settings
+advanced:
+  # Hex colors support
+  hex-colors:
+    enabled: true
+    format: "&#%hex% %text%"
+  # RGB colors support
+  rgb-colors:
+    enabled: true
+    format: "&#[%r%,%g%,%b%] %text%"
+  # Gradient colors
+  gradients:
+    enabled: true
+    format: "&g[%start%,%end%] %text%"
+  # Animation support
+  animations:
+    enabled: false
+    max-length: 50
+  # Sound notifications
+  sound-notifications:
+    enabled: true
+    ping-sound: "block.note_block.bell"
+    volume: 0.3
+    pitch: 1.5
+  # Particle effects
+  particle-effects:
+    enabled: false
+    ping-particles: "happy_villager"
+    join-particles: "firework"
+    leave-particles: "smoke"
