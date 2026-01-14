@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MineCraft сервер | Лучший сервер майнкрафт</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <!-- Шапка сайта -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <img src="https://via.placeholder.com/150x50?text=MINECRAFT" alt="Minecraft Server Logo">
+                </div>
+                <nav class="navbar">
+                    <ul>
+                        <li><a href="#home">Главная</a></li>
+                        <li><a href="#about">О сервере</a></li>
+                        <li><a href="#features">Функции</a></li>
+                        <li><a href="#gallery">Галерея</a></li>
+                        <li><a href="#rules">Правила</a></li>
+                        <li><a href="#donate">Донат</a></li>
+                        <li><a href="#contact">Контакты</a></li>
+                    </ul>
+                </nav>
+                <div class="mobile-menu-btn">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Главный раздел -->
+    <section id="home" class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Добро пожаловать на лучший Minecraft сервер!</h1>
+                <p>Присоединяйтесь к нашему сообществу игроков и наслаждайтесь уникальными возможностями</p>
+                <div class="server-info">
+                    <div class="ip-address">
+                        <h3>Адрес сервера:</h3>
+                        <p class="ip">play.yourserver.ru</p>
+                        <button class="copy-btn" onclick="copyIP()">Копировать</button>
+                    </div>
+                    <div class="status">
+                        <h3>Статус:</h3>
+                        <div class="status-indicator online"></div>
+                        <span>Онлайн</span>
+                    </div>
+                </div>
+                <div class="cta-buttons">
+                    <a href="#" class="btn primary-btn">Играть сейчас</a>
+                    <a href="#" class="btn secondary-btn">Донат</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- О сервере -->
+    <section id="about" class="about">
+        <div class="container">
+            <h2>О нашем сервере</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <p>Наш Minecraft сервер предлагает уникальные возможности для игроков всех уровней. Мы гордимся нашим активным сообществом, стабильной системой и регулярными обновлениями.</p>
+                    <p>На сервере доступны различные режимы игры, мини-игры, экономика, приваты и многое другое. Присоединяйтесь к нам и откройте для себя увлекательный мир майнкрафта!</p>
+                </div>
+                <div class="about-stats">
+                    <div class="stat">
+                        <h3>1000+</h3>
+                        <p>Активных игроков</p>
+                    </div>
+                    <div class="stat">
+                        <h3>24/7</h3>
+                        <p>Поддержка</p>
+                    </div>
+                    <div class="stat">
+                        <h3>5 лет</h3>
+                        <p>Работаем</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Функции сервера -->
+    <section id="features" class="features">
+        <div class="container">
+            <h2>Функции сервера</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Мультиплеер</h3>
+                    <p>Играйте вместе с друзьями и другими игроками со всего мира</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <h3>Экономика</h3>
+                    <p>Зарабатывайте и тратите виртуальную валюту на улучшения</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">
+                        <i class="fas fa-home"></i>
+                    </div>
+                    <h3>Приваты</h3>
+                    <p>Создавайте свои территории и защищайте их от других</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <h3>Рейтинги</h3>
+                    <p>Соревнуйтесь с другими игроками в различных рейтингах</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">
+                        <i class="fas fa-gamepad"></i>
+                    </div>
+                    <h3>Мини-игры</h3>
+                    <p>Участвуйте в разнообразных мини-играх на сервере</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Безопасность</h3>
+                    <p>Надежная защита от читеров и вандалов</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Галерея -->
+    <section id="gallery" class="gallery">
+        <div class="container">
+            <h2>Галерея</h2>
+            <div class="gallery-grid">
+                <div class="gallery-item">
+                    <img src="https://via.placeholder.com/300x200?text=Скриншот+1" alt="Скриншот сервера">
+                </div>
+                <div class="gallery-item">
+                    <img src="https://via.placeholder.com/300x200?text=Скриншот+2" alt="Скриншот сервера">
+                </div>
+                <div class="gallery-item">
+                    <img src="https://via.placeholder.com/300x200?text=Скриншот+3" alt="Скриншот сервера">
+                </div>
+                <div class="gallery-item">
+                    <img src="https://via.placeholder.com/300x200?text=Скриншот+4" alt="Скриншот сервера">
+                </div>
+                <div class="gallery-item">
+                    <img src="https://via.placeholder.com/300x200?text=Скриншот+5" alt="Скриншот сервера">
+                </div>
+                <div class="gallery-item">
+                    <img src="https://via.placeholder.com/300x200?text=Скриншот+6" alt="Скриншот сервера">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Правила -->
+    <section id="rules" class="rules">
+        <div class="container">
+            <h2>Правила сервера</h2>
+            <div class="rules-content">
+                <ol>
+                    <li>Запрещено использование читов, модов и багов в корыстных целях</li>
+                    <li>Запрещена реклама сторонних ресурсов</li>
+                    <li>Запрещено оскорбление других игроков</li>
+                    <li>Запрещено умышленное разрушение чужих построек</li>
+                    <li>Запрещено попрошайничество доната или ценных предметов</li>
+                    <li>Придерживайтесь тематики сервера при создании никнейма</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <!-- Донат -->
+    <section id="donate" class="donate">
+        <div class="container">
+            <h2>Донат</h2>
+            <div class="donate-content">
+                <p>Поддержите развитие сервера, приобретя один из донат-пакетов. Донат не дает игрового преимущества, но помогает серверу развиваться!</p>
+                <div class="donate-packages">
+                    <div class="package">
+                        <h3>Базовый</h3>
+                        <p class="price">100 ₽</p>
+                        <ul>
+                            <li>Цветной ник</li>
+                            <li>3 привата</li>
+                            <li>+10% опыта</li>
+                        </ul>
+                        <a href="#" class="btn primary-btn">Купить</a>
+                    </div>
+                    <div class="package popular">
+                        <h3>Популярный</h3>
+                        <p class="price">250 ₽</p>
+                        <ul>
+                            <li>Цветной ник</li>
+                            <li>5 приватов</li>
+                            <li>+20% опыта</li>
+                            <li>Специальный скин</li>
+                        </ul>
+                        <a href="#" class="btn primary-btn">Купить</a>
+                    </div>
+                    <div class="package premium">
+                        <h3>Премиум</h3>
+                        <p class="price">500 ₽</p>
+                        <ul>
+                            <li>Цветной ник</li>
+                            <li>10 приватов</li>
+                            <li>+30% опыта</li>
+                            <li>Специальный скин</li>
+                            <li>Кастомный хат</li>
+                        </ul>
+                        <a href="#" class="btn primary-btn">Купить</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Контакты -->
+    <section id="contact" class="contact">
+        <div class="container">
+            <h2>Контакты</h2>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <i class="fab fa-discord"></i>
+                        <div>
+                            <h3>Discord</h3>
+                            <p>Присоединяйтесь к нашему Discord серверу</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fab fa-vk"></i>
+                        <div>
+                            <h3>ВКонтакте</h3>
+                            <p>Группа ВКонтакте с новостями</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <div>
+                            <h3>Email</h3>
+                            <p>support@yoursite.ru</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-form">
+                    <form>
+                        <input type="text" placeholder="Ваше имя" required>
+                        <input type="email" placeholder="Ваш email" required>
+                        <textarea placeholder="Сообщение" required></textarea>
+                        <button type="submit" class="btn primary-btn">Отправить</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Подвал -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>MineCraft Server</h3>
+                    <p>Лучший сервер майнкрафт с уникальными возможностями и активным сообществом</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Навигация</h3>
+                    <ul>
+                        <li><a href="#home">Главная</a></li>
+                        <li><a href="#about">О сервере</a></li>
+                        <li><a href="#features">Функции</a></li>
+                        <li><a href="#gallery">Галерея</a></li>
+                        <li><a href="#rules">Правила</a></li>
+                        <li><a href="#donate">Донат</a></li>
+                        <li><a href="#contact">Контакты</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Связь</h3>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-discord"></i></a>
+                        <a href="#"><i class="fab fa-vk"></i></a>
+                        <a href="#"><i class="fab fa-telegram"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2026 MineCraft Server. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

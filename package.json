@@ -1,0 +1,17 @@
+{
+  "name": "minecraft-server-website",
+  "version": "1.0.0",
+  "description": "A combined Minecraft server website with features from various examples",
+  "main": "index.html",
+  "scripts": {
+    "start": "http-server -o",
+    "dev": "live-server --open"
+  },
+  "keywords": ["minecraft", "server", "website"],
+  "author": "AI Assistant",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1",
+    "live-server": "^1.2.2"
+  }
+}
